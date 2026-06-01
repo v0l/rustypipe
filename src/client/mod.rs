@@ -2550,7 +2550,7 @@ impl RustyPipeQuery {
                             .and_then(|b| b.as_bytes())
                             .map(|b| String::from_utf8_lossy(b).into_owned()),
                         status: req_res.status.into(),
-                        resp_body: req_res.body,
+                        resp_body: &req_res.body,
                     },
                 };
                 reporter.report(&report);

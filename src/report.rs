@@ -91,7 +91,7 @@ pub struct HTTPRequest<'a> {
     /// HTTP response status code
     pub status: u16,
     /// HTTP response body
-    pub resp_body: String,
+    pub resp_body: &'a str,
 }
 
 /// Severity of the report

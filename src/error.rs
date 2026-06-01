@@ -162,6 +162,8 @@ pub enum AuthError {
 pub(crate) mod internal {
     use std::borrow::Cow;
 
+    use rustypipe_deobf_extractor::DeobfExtractionError;
+
     use super::{Error, ExtractionError};
 
     /// Error that occurred during the initialization
@@ -171,9 +173,6 @@ pub(crate) mod internal {
         /// Error during JavaScript execution
         #[error("js execution error: {0}")]
         JavaScript(#[from] rquickjs::Error),
-        /// Error during JavaScript parsing
-        #[error("js parsing: {0}")]
-        JsParser(#[from] ress::error::Error),
         /// Could not extract certain data
         #[error("could not extract {0}")]
         Extraction(&'static str),
@@ -191,6 +190,16 @@ pub(crate) mod internal {
     impl From<DeobfError> for ExtractionError {
         fn from(value: DeobfError) -> Self {
             Self::Deobfuscation(value.to_string().into())
+        }
+    }
+
+    impl From<DeobfExtractionError> for DeobfError {
+        fn from(value: DeobfExtractionError) -> Self {
+            if let DeobfExtractionError::NotFound(f) = value {
+                Self::Extraction(f)
+            } else {
+                Self::Other(value.to_string().into())
+            }
         }
     }
 }

@@ -57,7 +57,7 @@ impl RustyPipeQuery {
                             status: 200,
                             req_header: None,
                             req_body: None,
-                            resp_body: xml,
+                            resp_body: &xml,
                         },
                     };
 
