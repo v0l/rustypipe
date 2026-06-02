@@ -123,7 +123,7 @@ impl RustyPipeQuery {
         order: ChannelOrder,
     ) -> Result<Paginator<VideoItem>, Error> {
         self.continuation(
-            order_ctoken(channel_id.as_ref(), tab, order, &random_target()),
+            order_ctoken(channel_id.as_ref(), tab, order, &util::random_uuid()),
             ContinuationEndpoint::Browse,
             None,
         )
@@ -626,35 +626,17 @@ fn order_ctoken(
     order: ChannelOrder,
     target_id: &str,
 ) -> String {
-    let mut pb_tab = ProtoBuilder::new();
-    pb_tab.string(2, target_id);
+    let mut pb_tab_order = ProtoBuilder::new();
+    pb_tab_order.string(1, target_id);
 
-    match tab {
-        ChannelVideoTab::Videos => match order {
-            ChannelOrder::Latest => {
-                pb_tab.varint(3, 1);
-                pb_tab.varint(4, 4);
-            }
-            ChannelOrder::Popular => {
-                pb_tab.varint(3, 2);
-                pb_tab.varint(4, 2);
-            }
-            ChannelOrder::Oldest => {
-                pb_tab.varint(3, 4);
-                pb_tab.varint(4, 5);
-            }
-        },
-        ChannelVideoTab::Shorts => match order {
-            ChannelOrder::Latest => pb_tab.varint(4, 4),
-            ChannelOrder::Popular => pb_tab.varint(4, 2),
-            ChannelOrder::Oldest => pb_tab.varint(4, 5),
-        },
-        ChannelVideoTab::Live => match order {
-            ChannelOrder::Latest => pb_tab.varint(5, 12),
-            ChannelOrder::Popular => pb_tab.varint(5, 14),
-            ChannelOrder::Oldest => pb_tab.varint(5, 13),
-        },
+    match order {
+        ChannelOrder::Latest => pb_tab_order.varint(3, 4),
+        ChannelOrder::Popular => pb_tab_order.varint(3, 2),
+        ChannelOrder::Oldest => pb_tab_order.varint(3, 5),
     }
+
+    let mut pb_tab = ProtoBuilder::new();
+    pb_tab.embedded(8, pb_tab_order);
 
     let mut pb_3 = ProtoBuilder::new();
     pb_3.embedded(tab.order_ctoken_id(), pb_tab);

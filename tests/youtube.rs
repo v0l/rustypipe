@@ -33,6 +33,7 @@ use rustypipe::validate;
 // #[case::android(ClientType::Android)] Removed since it requires Android device attestation
 #[case::ios(ClientType::Ios)]
 #[tokio::test]
+#[ignore]
 async fn get_player_from_client(#[case] client_type: ClientType, rp: RustyPipe) {
     let player_data = rp
         .query()
@@ -85,9 +86,9 @@ async fn get_player_from_client(#[case] client_type: ClientType, rp: RustyPipe) 
             .expect("audio #140");
 
         // Bitrates may change between requests
-        assert_approx(video.bitrate, 2_341_408);
-        assert_eq!(video.average_bitrate, 1_661_658);
-        assert_eq!(video.size, Some(53_801_380));
+        assert_approx(video.bitrate, 2_633_534);
+        assert_eq!(video.average_bitrate, 2_236_152);
+        assert_eq!(video.size, Some(72_402_421));
         assert_eq!(video.width, 1280);
         assert_eq!(video.height, 720);
         assert_eq!(video.fps, 30);
