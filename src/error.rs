@@ -202,6 +202,15 @@ pub(crate) mod internal {
             }
         }
     }
+
+    impl From<rquickjs::CaughtError<'_>> for DeobfError {
+        fn from(value: rquickjs::CaughtError) -> Self {
+            match value {
+                rquickjs::CaughtError::Error(error) => DeobfError::JavaScript(error),
+                _ => DeobfError::Other(value.to_string().into()),
+            }
+        }
+    }
 }
 
 impl From<serde_json::Error> for ExtractionError {

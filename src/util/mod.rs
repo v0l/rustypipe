@@ -14,7 +14,6 @@ use std::{
     str::{FromStr, SplitWhitespace},
 };
 
-use fancy_regex::RegexBuilder;
 use once_cell::sync::Lazy;
 use rand::Rng;
 use regex::Regex;
@@ -56,20 +55,6 @@ pub fn get_cg_from_regex(regex: &Regex, text: &str, cg: usize) -> Option<String>
     regex
         .captures(text)
         .and_then(|c| c.get(cg).map(|c| c.as_str().to_owned()))
-}
-
-/// Return the given capture group that matches first in a list of fancy regexes
-pub fn get_cg_from_fancy_regexes(regexes: &[&str], text: &str, cg_name: &str) -> Option<String> {
-    regexes
-        .iter()
-        .find_map(|pattern| {
-            let re = RegexBuilder::new(pattern)
-                .backtrack_limit(10_000_000)
-                .build()
-                .unwrap();
-            re.captures(text).ok().flatten()
-        })
-        .and_then(|c| c.name(cg_name).map(|c| c.as_str().to_owned()))
 }
 
 /// Generate a random string with given length and byte charset.
@@ -230,9 +215,7 @@ pub fn retry_delay(
 ) -> u32 {
     let unjittered_delay = backoff_base.checked_pow(n_past_retries).unwrap_or(u32::MAX);
     let jitter_factor = rand::rng().random_range(800..1500);
-    let jittered_delay = unjittered_delay
-        .checked_mul(jitter_factor)
-        .unwrap_or(u32::MAX);
+    let jittered_delay = unjittered_delay.saturating_mul(jitter_factor);
 
     min_retry_interval.max(jittered_delay.min(max_retry_interval))
 }
@@ -302,7 +285,7 @@ pub trait TryRemove<T> {
     /// Note: Because this shifts over the remaining elements, it has a
     /// worst-case performance of *O*(*n*). If you don't need the order of elements
     /// to be preserved, use [`vec_try_swap_remove`] instead.
-    fn try_remove(&mut self, index: usize) -> Option<T>;
+    fn r_try_remove(&mut self, index: usize) -> Option<T>;
 
     /// Removes an element from the vector and returns it.
     ///
@@ -316,7 +299,7 @@ pub trait TryRemove<T> {
 }
 
 impl<T> TryRemove<T> for Vec<T> {
-    fn try_remove(&mut self, index: usize) -> Option<T> {
+    fn r_try_remove(&mut self, index: usize) -> Option<T> {
         if index < self.len() {
             Some(self.remove(index))
         } else {
@@ -559,24 +542,6 @@ impl<'a> Iterator for SplitTokens<'a> {
     }
 }
 
-/// Applies function to the elements of iterator and returns the first successful result
-/// or the last error if the function fails on all elements. If the iterator is empty, e_empty
-/// is returned.
-pub fn find_map_or_last_err<I, T, P, O, E>(mut iter: I, e_empty: E, mut f: P) -> Result<O, E>
-where
-    I: Iterator<Item = T>,
-    P: FnMut(T) -> Result<O, E>,
-{
-    let res = iter.try_fold(e_empty, |_, itm| match f(itm) {
-        Ok(o) => Err(o),
-        Err(e) => Ok(e),
-    });
-    match res {
-        Ok(e) => Err(e),
-        Err(o) => Ok(o),
-    }
-}
-
 /// Map error when fetching an internal playlist
 ///
 /// If no user is logged in, YouTube returns a "NotFound" error. This has to be corrected
@@ -711,9 +676,9 @@ pub(crate) mod tests {
     #[test]
     fn t_vec_try_remove() {
         let mut v = vec![1, 2, 3];
-        assert_eq!(v.try_remove(0).unwrap(), 1);
-        assert_eq!(v.try_remove(1).unwrap(), 3);
-        assert_eq!(v.try_remove(1), None);
+        assert_eq!(v.r_try_remove(0).unwrap(), 1);
+        assert_eq!(v.r_try_remove(1).unwrap(), 3);
+        assert_eq!(v.r_try_remove(1), None);
     }
 
     #[test]
@@ -831,29 +796,6 @@ pub(crate) mod tests {
     fn t_country_from_name(#[case] name: &str, #[case] expect: Option<Country>) {
         let res = country_from_name(name);
         assert_eq!(res, expect);
-    }
-
-    #[test]
-    fn t_find_map_or_last_err() {
-        // Success
-        let res = find_map_or_last_err([1, 2, 3].into_iter(), 0, |x: i32| {
-            if x > 2 {
-                Ok(true)
-            } else {
-                Err(x)
-            }
-        });
-        assert_eq!(res, Ok(true));
-
-        // Error
-        let res = find_map_or_last_err([1, 2, 3].into_iter(), 0, |x: i32| Err::<(), _>(x));
-        assert_eq!(res, Err(3));
-
-        // Empty iterator
-        assert_eq!(
-            find_map_or_last_err(std::iter::empty(), 0, |_: i32| Ok(true)),
-            Err(0)
-        );
     }
 
     #[test]

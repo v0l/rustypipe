@@ -129,7 +129,7 @@ impl Reporter for TestFileReporter {
         };
 
         let data =
-            serde_json::from_str::<serde_json::Value>(&report.http_request.resp_body).unwrap();
+            serde_json::from_str::<serde_json::Value>(report.http_request.resp_body).unwrap();
         let file = File::create(&path).unwrap();
         serde_json::to_writer_pretty(file, &data).unwrap();
 

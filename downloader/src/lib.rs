@@ -1209,30 +1209,33 @@ async fn download_single_file(
         .open(&output_path_tmp)
         .await?;
 
-    let res = if is_gvideo && size.is_some() {
-        download_chunks_by_param(
-            http,
-            &mut file,
-            url,
-            size.unwrap(),
-            offset,
-            user_agent,
-            #[cfg(feature = "indicatif")]
-            pb,
-        )
-        .await
-    } else {
-        download_chunks_by_header(
-            http,
-            &mut file,
-            url,
-            size,
-            offset,
-            user_agent,
-            #[cfg(feature = "indicatif")]
-            pb,
-        )
-        .await
+    let res = match size {
+        Some(size) if is_gvideo => {
+            download_chunks_by_param(
+                http,
+                &mut file,
+                url,
+                size,
+                offset,
+                user_agent,
+                #[cfg(feature = "indicatif")]
+                pb,
+            )
+            .await
+        }
+        _ => {
+            download_chunks_by_header(
+                http,
+                &mut file,
+                url,
+                size,
+                offset,
+                user_agent,
+                #[cfg(feature = "indicatif")]
+                pb,
+            )
+            .await
+        }
     };
 
     drop(file);

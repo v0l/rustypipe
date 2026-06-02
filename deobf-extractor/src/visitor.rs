@@ -1,6 +1,13 @@
-use oxc_allocator::{Allocator, TakeIn};
-use oxc_ast::ast::*;
+use std::sync::Arc;
+
+use oxc_allocator::{Allocator, Box as OxBox, TakeIn};
+use oxc_ast::ast::{
+    AssignmentExpression, AssignmentOperator, AssignmentTarget, BindingPattern, Expression,
+    Function, FunctionBody, Program, Statement, StringLiteral, UnaryOperator, VariableDeclarator,
+};
 use oxc_ast_visit::{Visit, VisitMut};
+use oxc_semantic::NodeId;
+use oxc_span::GetSpan;
 
 pub fn get_script_body<'a>(
     program: &mut Program<'a>,
@@ -31,7 +38,6 @@ impl<'a> VisitMut<'a> for BodyFinder<'a> {
                 );
             if has_single_g {
                 self.found_function = Some(func.take_in(self.allocator));
-                return;
             }
         }
     }
@@ -41,68 +47,121 @@ pub fn find_function<'a>(
     program: &mut Program<'a>,
     name: String,
     g: bool,
+    source_text: Arc<String>,
     allocator: &'a Allocator,
-) -> Option<Expression<'a>> {
+) -> Option<(Expression<'a>, Vec<(Statement<'a>, String)>)> {
     let mut ff = FunctionFinder {
         allocator,
         name,
         g,
+        source_text,
         found: None,
+        overloads: Vec::new(),
     };
     ff.visit_program(program);
-    ff.found
+    ff.found.map(|f| (f, ff.overloads))
 }
 
 struct FunctionFinder<'a> {
     allocator: &'a Allocator,
     name: String,
     g: bool,
+    source_text: Arc<String>,
     found: Option<Expression<'a>>,
+    overloads: Vec<(Statement<'a>, String)>,
 }
 
 impl<'a> FunctionFinder<'a> {
-    fn assignment_matches(&self, it: &mut AssignmentExpression<'a>) -> bool {
-        if matches!(it.operator, AssignmentOperator::Assign) {
-            if self.g {
-                if let AssignmentTarget::StaticMemberExpression(id) = &it.left {
-                    if let Expression::Identifier(oid) = &id.object {
-                        if oid.name == "g" && id.property.name.as_str() == &self.name {
-                            return true;
-                        }
-                    }
-                }
-            } else {
-                if let AssignmentTarget::AssignmentTargetIdentifier(id) = &it.left {
-                    if id.name.as_str() == &self.name {
-                        return true;
-                    }
-                }
+    fn assignment_target_matches(&self, at: &AssignmentTarget<'a>, i: usize) -> usize {
+        match at {
+            // x = fn
+            AssignmentTarget::AssignmentTargetIdentifier(id) => {
+                self.id_matches(id.name.as_str(), i)
             }
+            // g.hB = fn
+            AssignmentTarget::StaticMemberExpression(static_member_expression) => {
+                // First level must be g.
+                if let Expression::Identifier(oid) = &static_member_expression.object {
+                    if self.g
+                        && oid.name == "g"
+                        && static_member_expression.property.name.as_str() == self.name
+                    {
+                        return i + 1;
+                    }
+                }
+                self.expression_matches(&static_member_expression.object, i)
+            }
+            // g.hB[F[65]][F[22]] = fn
+            //  CME{object: CME{object: SME{object: g, property: hB}, expression: CME{object: F, expression: 65}}, expression: CME{object: F, expression: 22}}
+            // hB[F[65]][F[22]] = fn
+            //  CME{object: CME{object:hB, expression: CME{object: F, expression: 65}}, expression: CME{object: F, expression: 22}}
+            AssignmentTarget::ComputedMemberExpression(id) => {
+                self.expression_matches(&id.object, i + 1)
+            }
+            _ => 0,
         }
-        false
+    }
+
+    fn expression_matches(&self, exp: &Expression<'a>, i: usize) -> usize {
+        match exp {
+            Expression::ComputedMemberExpression(computed_member_expression) => {
+                self.expression_matches(&computed_member_expression.object, i + 1)
+            }
+            Expression::StaticMemberExpression(static_member_expression) => {
+                if let Expression::Identifier(oid) = &static_member_expression.object {
+                    if self.g
+                        && oid.name == "g"
+                        && static_member_expression.property.name.as_str() == self.name
+                    {
+                        return i + 1;
+                    }
+                }
+                self.expression_matches(&static_member_expression.object, i + 1)
+            }
+            Expression::Identifier(id) => self.id_matches(id.name.as_str(), i),
+            _ => 0,
+        }
+    }
+
+    fn id_matches(&self, id: &str, i: usize) -> usize {
+        if !self.g && id == self.name {
+            i + 1
+        } else {
+            0
+        }
     }
 }
 
 impl<'a> VisitMut<'a> for FunctionFinder<'a> {
     fn visit_assignment_expression(&mut self, it: &mut AssignmentExpression<'a>) {
-        if self.found.is_none() && self.assignment_matches(it) {
-            // let mut dummy_ex = dummy_ex(&self.allocator);
-            // std::mem::swap(&mut it.right, &mut dummy_ex);
-            // self.found = Some(dummy_ex);
-            self.found = Some(it.right.take_in(self.allocator));
+        let depth = self.assignment_target_matches(&it.left, 0);
+        if depth == 1 {
+            if self.found.is_none() {
+                self.found = Some(it.right.take_in(self.allocator));
+            }
+        } else if depth > 1 {
+            let stmt = Statement::ExpressionStatement(OxBox::new_in(
+                oxc_ast::ast::ExpressionStatement {
+                    span: it.span,
+                    node_id: NodeId::DUMMY.into(),
+                    expression: Expression::AssignmentExpression(it.take_in_box(self.allocator)),
+                },
+                self.allocator,
+            ));
+
+            self.overloads.push((
+                stmt,
+                it.left.span().source_text(&self.source_text).to_owned(),
+            ));
         }
     }
 
     fn visit_variable_declarator(&mut self, it: &mut VariableDeclarator<'a>) {
-        if self.found.is_none() && !self.g {
+        if !self.g && self.found.is_none() {
             if let BindingPattern::BindingIdentifier(ident) = &it.id {
-                if ident.name.as_str() == &self.name {
+                if ident.name.as_str() == self.name {
                     if let Some(init) = &mut it.init {
                         self.found = Some(init.take_in(self.allocator));
-                        // let mut dummy_ex = dummy_ex(&self.allocator);
-                        // std::mem::swap(init, &mut dummy_ex);
-                        // self.found = Some(dummy_ex);
-                        return;
                     }
                 }
             }
@@ -176,20 +235,19 @@ impl DeobfFinder {
                                 .object
                                 .get_identifier_reference()
                                 .is_some_and(|r| r.name == "g")
+                                && ne.arguments.len() == 2
                             {
-                                if ne.arguments.len() == 2 {
-                                    let a0 = &ne.arguments[0];
-                                    let a1 = &ne.arguments[1];
+                                let a0 = &ne.arguments[0];
+                                let a1 = &ne.arguments[1];
 
-                                    if a0.as_expression().is_some_and(|x| x.is_specific_id(p0)) {
-                                        if let Some(Expression::UnaryExpression(ue)) =
-                                            a1.as_expression()
+                                if a0.as_expression().is_some_and(|x| x.is_specific_id(p0)) {
+                                    if let Some(Expression::UnaryExpression(ue)) =
+                                        a1.as_expression()
+                                    {
+                                        if ue.operator == UnaryOperator::LogicalNot
+                                            && ue.argument.is_number_0()
                                         {
-                                            if ue.operator == UnaryOperator::LogicalNot
-                                                && ue.argument.is_number_0()
-                                            {
-                                                return true;
-                                            }
+                                            return true;
                                         }
                                     }
                                 }
@@ -216,6 +274,7 @@ impl DeobfFinder {
                                 call.arguments[0].as_expression(),
                                 call.arguments[1].as_expression(),
                             ) {
+                                // accept string literal "alr" or any expression in case this gets obfuscated
                                 if a0.is_string_literal() && !a0.is_specific_string_literal("alr") {
                                     return false;
                                 }
@@ -238,14 +297,14 @@ impl DeobfFinder {
                 if f.r#async {
                     None
                 } else {
-                    f.body.as_ref().map(|b| (b, f.params.items.get(0)))
+                    f.body.as_ref().map(|b| (b, f.params.items.first()))
                 }
             }
             Expression::ArrowFunctionExpression(f) => {
                 if f.r#async {
                     None
                 } else {
-                    Some((&f.body, f.params.items.get(0)))
+                    Some((&f.body, f.params.items.first()))
                 }
             }
             _ => None,

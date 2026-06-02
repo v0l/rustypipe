@@ -1,9 +1,8 @@
 use std::collections::HashSet;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use itertools::Itertools;
-use oxc_allocator::Vec as OxVec;
-use oxc_allocator::{Allocator, Box, FromIn};
+use oxc_allocator::{Allocator, Box as OxBox, FromIn, Vec as OxVec};
 use oxc_ast::ast::{
     ArrowFunctionExpression, AssignmentExpression, AssignmentOperator, AssignmentTarget,
     BindingIdentifier, BindingPattern, Expression, ExpressionStatement, IdentifierName,
@@ -11,7 +10,7 @@ use oxc_ast::ast::{
     VariableDeclarator,
 };
 use oxc_semantic::{NodeId, SemanticBuilder};
-use oxc_span::{GetSpan, SourceType, Span, SPAN};
+use oxc_span::{GetSpan, SourceType, SPAN};
 use oxc_str::Ident;
 use regex::Regex;
 
@@ -23,9 +22,9 @@ pub fn makeprog<'a>(statements: OxVec<'a, Statement<'a>>, allocator: &'a Allocat
         node_id: NodeId::DUMMY.into(),
         scope_id: None.into(),
         source_text: "",
-        comments: OxVec::new_in(&allocator),
+        comments: OxVec::new_in(allocator),
         hashbang: None,
-        directives: OxVec::new_in(&allocator),
+        directives: OxVec::new_in(allocator),
         body: statements,
         source_type: SourceType::script(),
     }
@@ -33,7 +32,7 @@ pub fn makeprog<'a>(statements: OxVec<'a, Statement<'a>>, allocator: &'a Allocat
 
 pub fn makeprog_expr<'a>(expression: Expression<'a>, allocator: &'a Allocator) -> Program<'a> {
     let statements = OxVec::from_array_in(
-        [Statement::ExpressionStatement(Box::new_in(
+        [Statement::ExpressionStatement(OxBox::new_in(
             ExpressionStatement {
                 span: SPAN,
                 node_id: NodeId::DUMMY.into(),
@@ -46,15 +45,20 @@ pub fn makeprog_expr<'a>(expression: Expression<'a>, allocator: &'a Allocator) -
     makeprog(statements, allocator)
 }
 
+pub fn makeprog_stmt<'a>(statement: Statement<'a>, allocator: &'a Allocator) -> Program<'a> {
+    let statements = OxVec::from_array_in([statement], allocator);
+    makeprog(statements, allocator)
+}
+
 fn make_stub_fn<'a>(value: Option<Expression<'a>>, allocator: &'a Allocator) -> Expression<'a> {
-    Expression::ArrowFunctionExpression(Box::new_in(
+    Expression::ArrowFunctionExpression(OxBox::new_in(
         ArrowFunctionExpression {
             node_id: NodeId::DUMMY.into(),
             span: SPAN,
             expression: value.is_some(),
             r#async: false,
             type_parameters: None,
-            params: Box::new_in(
+            params: OxBox::new_in(
                 oxc_ast::ast::FormalParameters {
                     node_id: NodeId::DUMMY.into(),
                     span: SPAN,
@@ -65,14 +69,14 @@ fn make_stub_fn<'a>(value: Option<Expression<'a>>, allocator: &'a Allocator) -> 
                 allocator,
             ),
             return_type: None,
-            body: Box::new_in(
+            body: OxBox::new_in(
                 oxc_ast::ast::FunctionBody {
                     node_id: NodeId::DUMMY.into(),
                     span: SPAN,
                     directives: OxVec::new_in(allocator),
                     statements: match value {
                         Some(value) => OxVec::from_array_in(
-                            [Statement::ExpressionStatement(Box::new_in(
+                            [Statement::ExpressionStatement(OxBox::new_in(
                                 ExpressionStatement {
                                     node_id: NodeId::DUMMY.into(),
                                     span: SPAN,
@@ -104,143 +108,99 @@ fn prog_to_expr<'a>(program: Program<'a>) -> Expression<'a> {
     }
 }
 
+fn prog_to_stmt<'a>(program: Program<'a>) -> Statement<'a> {
+    program.body.into_iter().next().unwrap()
+}
+
 fn make_declaration<'a>(
     fname: String,
     g: bool,
     value: Expression<'a>,
     allocator: &'a Allocator,
 ) -> Statement<'a> {
+    let span = value.span();
     if g {
-        Statement::ExpressionStatement(Box::new_in(
+        Statement::ExpressionStatement(OxBox::new_in(
             ExpressionStatement {
                 node_id: NodeId::DUMMY.into(),
-                span: SPAN,
-                expression: Expression::AssignmentExpression(Box::new_in(
+                span,
+                expression: Expression::AssignmentExpression(OxBox::new_in(
                     AssignmentExpression {
                         node_id: NodeId::DUMMY.into(),
                         span: SPAN,
                         operator: AssignmentOperator::Assign,
-                        left: AssignmentTarget::StaticMemberExpression(Box::new_in(
+                        left: AssignmentTarget::StaticMemberExpression(OxBox::new_in(
                             StaticMemberExpression {
                                 node_id: NodeId::DUMMY.into(),
                                 span: SPAN,
-                                object: Expression::Identifier(Box::new_in(
+                                object: Expression::Identifier(OxBox::new_in(
                                     IdentifierReference {
                                         node_id: NodeId::DUMMY.into(),
                                         span: SPAN,
-                                        name: Ident::from_in("g", &allocator),
+                                        name: Ident::from_in("g", allocator),
                                         reference_id: None.into(),
                                     },
-                                    &allocator,
+                                    allocator,
                                 )),
                                 property: IdentifierName {
                                     node_id: NodeId::DUMMY.into(),
                                     span: SPAN,
-                                    name: Ident::from_in(fname, &allocator),
+                                    name: Ident::from_in(fname, allocator),
                                 },
                                 optional: false,
                             },
-                            &allocator,
+                            allocator,
                         )),
                         right: value,
                     },
-                    &allocator,
+                    allocator,
                 )),
             },
-            &allocator,
+            allocator,
         ))
     } else {
-        Statement::VariableDeclaration(Box::new_in(
+        Statement::VariableDeclaration(OxBox::new_in(
             VariableDeclaration {
                 node_id: NodeId::DUMMY.into(),
-                span: SPAN,
+                span,
                 kind: oxc_ast::ast::VariableDeclarationKind::Const,
                 declarations: OxVec::from_array_in(
                     [VariableDeclarator {
                         node_id: NodeId::DUMMY.into(),
                         span: SPAN,
                         kind: oxc_ast::ast::VariableDeclarationKind::Const,
-                        id: BindingPattern::BindingIdentifier(Box::new_in(
+                        id: BindingPattern::BindingIdentifier(OxBox::new_in(
                             BindingIdentifier {
                                 node_id: NodeId::DUMMY.into(),
                                 span: SPAN,
-                                name: Ident::from_in(fname, &allocator),
+                                name: Ident::from_in(fname, allocator),
                                 symbol_id: None.into(),
                             },
-                            &allocator,
+                            allocator,
                         )),
                         type_annotation: None,
                         init: Some(value),
                         definite: false,
                     }],
-                    &allocator,
+                    allocator,
                 ),
                 declare: false,
             },
-            &allocator,
+            allocator,
         ))
     }
 }
 
-// overrides
-// g.hB.prototype.X=
-// g.hB[F[65]][F[22]]=function
-
-pub fn extract_function<'a>(
+fn extract_function_deps<'a>(
     program: &mut Program<'a>,
-    name: String,
+    name: &str,
+    fprog: &Program<'a>,
     visited: &mut HashSet<String>,
-    extracted: &mut Vec<(Statement<'a>, Span)>,
+    extracted: &mut OxVec<'a, Statement<'a>>,
     source_text: Arc<String>,
     allocator: &'a Allocator,
 ) {
-    let mut found_func = None;
-
-    if visited.contains(&name) {
-        return;
-    }
-    log::debug!("deobf: extracting function {name}");
-
-    let (fname, g) = match name.strip_prefix("g.") {
-        Some(n) => (n.to_owned(), true),
-        None => (name.to_owned(), false),
-    };
-
-    let found = match find_function(program, fname.to_owned(), g, allocator) {
-        Some(f) => f,
-        None => {
-            log::error!("function {name} not found");
-            return;
-        }
-    };
-    let fprog = makeprog_expr(found, allocator);
-    let flen = get_function_length(&fprog);
-
-    if flen < 3 {
-        match program_contains_string(&fprog, &["yt.logging.", "Trusted Stream URL"]) {
-            Some(0) => {
-                log::debug!("stubbing logging func {name}; len={flen}");
-                found_func = Some(make_stub_fn(None, &allocator));
-            }
-            Some(1) => {
-                log::debug!("stubbing url verification func {name}; len={flen}");
-                found_func = Some(make_stub_fn(
-                    Some(Expression::BooleanLiteral(Box::new_in(
-                        oxc_ast::ast::BooleanLiteral {
-                            node_id: NodeId::DUMMY.into(),
-                            span: SPAN,
-                            value: true,
-                        },
-                        &allocator,
-                    ))),
-                    &allocator,
-                ));
-            }
-            _ => {}
-        }
-    }
-
-    let semantic = SemanticBuilder::new().build(&fprog);
+    let semantic = SemanticBuilder::new().build(fprog);
     if !semantic.errors.is_empty() {
         let reason = semantic
             .errors
@@ -251,54 +211,209 @@ pub fn extract_function<'a>(
         return;
     }
 
-    visited.insert(name);
+    let symbol_table = semantic.semantic.scoping();
+
+    // extract dependencies
+    static RE_VAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^g\.[\w$]+").unwrap());
+    for (name, reference_id_list) in symbol_table.root_unresolved_references() {
+        if name == "g" {
+            for reference_id in reference_id_list {
+                let reference = symbol_table.get_reference(*reference_id);
+                let node = semantic.semantic.nodes().get_node(reference.node_id());
+                let pos = node.span().start as usize;
+                let found = RE_VAR.captures(&source_text[pos..]).unwrap();
+                let g_name = &found[0];
+                extract_function(
+                    program,
+                    g_name,
+                    visited,
+                    extracted,
+                    source_text.clone(),
+                    allocator,
+                );
+            }
+        } else if !(name.len() > 2
+            && (javascript_globals::GLOBALS_BUILTIN.contains_key(name)
+                || javascript_globals::GLOBALS_BROWSER.contains_key(name)))
+            && name != "arguments"
+        {
+            extract_function(
+                program,
+                name.as_str(),
+                visited,
+                extracted,
+                source_text.clone(),
+                allocator,
+            );
+        }
+    }
+}
+
+pub fn extract_function<'a>(
+    program: &mut Program<'a>,
+    name: &str,
+    visited: &mut HashSet<String>,
+    extracted: &mut OxVec<'a, Statement<'a>>,
+    source_text: Arc<String>,
+    allocator: &'a Allocator,
+) {
+    let mut found_func = None;
+
+    if visited.contains(name) {
+        return;
+    }
+    visited.insert(name.to_owned());
+    log::debug!("deobf: extracting function {name}");
+
+    let (fname, g) = match name.strip_prefix("g.") {
+        Some(n) => (n.to_owned(), true),
+        None => (name.to_owned(), false),
+    };
+
+    let (found, overloads) =
+        match find_function(program, fname.to_owned(), g, source_text.clone(), allocator) {
+            Some(f) => f,
+            None => {
+                log::error!("function {name} not found");
+                return;
+            }
+        };
+    let fprog = makeprog_expr(found, allocator);
+    let flen = get_function_length(&fprog);
+
+    if flen < 3 {
+        match program_contains_string(&fprog, &["yt.logging.", "Trusted Stream URL"]) {
+            Some(0) => {
+                log::debug!("stubbing logging func {name}; len={flen}");
+                found_func = Some(make_stub_fn(None, allocator));
+            }
+            Some(1) => {
+                log::debug!("stubbing url verification func {name}; len={flen}");
+                found_func = Some(make_stub_fn(
+                    Some(Expression::BooleanLiteral(OxBox::new_in(
+                        oxc_ast::ast::BooleanLiteral {
+                            node_id: NodeId::DUMMY.into(),
+                            span: SPAN,
+                            value: true,
+                        },
+                        allocator,
+                    ))),
+                    allocator,
+                ));
+            }
+            _ => {}
+        }
+    }
 
     let found_func = match found_func {
         Some(f) => f,
         None => {
-            let symbol_table = semantic.semantic.scoping();
-
-            // extract dependencies
-            for (name, reference_id_list) in symbol_table.root_unresolved_references() {
-                if name == "g" {
-                    let re_var = Regex::new(r"g\.[\w$]{1,3}\b").unwrap();
-                    for reference_id in reference_id_list {
-                        let reference = symbol_table.get_reference(*reference_id);
-                        let node = semantic.semantic.nodes().get_node(reference.node_id());
-                        let found = re_var
-                            .captures_at(&source_text, node.span().start as usize)
-                            .unwrap();
-                        let g_name = found[0].to_string();
-                        // println!("todo: {g_name}");
-                        extract_function(
-                            program,
-                            g_name,
-                            visited,
-                            extracted,
-                            source_text.clone(),
-                            allocator,
-                        );
-                    }
-                } else if !javascript_globals::GLOBALS_BUILTIN.contains_key(name)
-                    && !javascript_globals::GLOBALS_BROWSER.contains_key(name)
-                    && name != "arguments"
-                {
-                    extract_function(
-                        program,
-                        name.to_string(),
-                        visited,
-                        extracted,
-                        source_text.clone(),
-                        allocator,
-                    );
-                }
-            }
-
+            extract_function_deps(
+                program,
+                name,
+                &fprog,
+                visited,
+                extracted,
+                source_text.clone(),
+                allocator,
+            );
             prog_to_expr(fprog)
         }
     };
 
-    let loc = found_func.span();
-    let st = make_declaration(fname, g, found_func, allocator);
-    extracted.push((st, loc));
+    extracted.push(make_declaration(fname, g, found_func, allocator));
+    // extracted.extend(overloads);
+
+    for (stmt, name) in overloads {
+        let olprog = makeprog_stmt(stmt, allocator);
+        extract_function_deps(
+            program,
+            &name,
+            &olprog,
+            visited,
+            extracted,
+            source_text.clone(),
+            allocator,
+        );
+        extracted.push(prog_to_stmt(olprog));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use oxc_parser::Parser;
+
+    #[test]
+    fn t_extract_function() {
+        let dyn_assign_js = Arc::new(
+            r#"g.hB=function(){return "Hello"};g.hB[F[65]][F[42]]=function(){return "set"};"#
+                .to_owned(),
+        );
+
+        let allocator = Allocator::new();
+        let ret = Parser::new(&allocator, &dyn_assign_js, SourceType::script()).parse();
+        assert!(ret.errors.is_empty());
+
+        let mut program = ret.program;
+
+        let (found_fn, overloads) = find_function(
+            &mut program,
+            "hB".to_owned(),
+            true,
+            dyn_assign_js.clone(),
+            &allocator,
+        )
+        .unwrap();
+        assert!(found_fn.is_function());
+        assert_eq!(overloads.len(), 1);
+    }
+
+    #[test]
+    fn t_extract_function2() {
+        let dyn_assign_js = Arc::new(
+            r#"g.hB=function(){return "Hello"};g.hB.prototype.set=function(){return "set"};"#
+                .to_owned(),
+        );
+
+        let allocator = Allocator::new();
+        let ret = Parser::new(&allocator, &dyn_assign_js, SourceType::script()).parse();
+        assert!(ret.errors.is_empty());
+
+        let mut program = ret.program;
+
+        let (found_fn, overloads) = find_function(
+            &mut program,
+            "hB".to_owned(),
+            true,
+            dyn_assign_js.clone(),
+            &allocator,
+        )
+        .unwrap();
+        assert!(found_fn.is_function());
+        assert_eq!(overloads.len(), 1);
+    }
+
+    #[test]
+    fn t_extract_function3() {
+        let dyn_assign_js = Arc::new(r#"g.hB=function(){return "Hello"}"#.to_owned());
+
+        let allocator = Allocator::new();
+        let ret = Parser::new(&allocator, &dyn_assign_js, SourceType::script()).parse();
+        assert!(ret.errors.is_empty());
+
+        let mut program = ret.program;
+
+        let (found_fn, overloads) = find_function(
+            &mut program,
+            "hB".to_owned(),
+            true,
+            dyn_assign_js.clone(),
+            &allocator,
+        )
+        .unwrap();
+        assert!(found_fn.is_function());
+        assert_eq!(overloads.len(), 1);
+    }
 }

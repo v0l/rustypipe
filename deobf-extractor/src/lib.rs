@@ -6,15 +6,14 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use itertools::Itertools;
-use oxc_allocator::Vec as OxVec;
-use oxc_allocator::{Allocator, Box, FromIn};
+use oxc_allocator::{Allocator, Box as OxBox, FromIn, Vec as OxVec};
 use oxc_ast::ast::{
     BindingIdentifier, BindingPattern, Expression, ObjectExpression, Statement,
     VariableDeclaration, VariableDeclarator,
 };
 use oxc_parser::Parser;
 use oxc_semantic::NodeId;
-use oxc_span::{SourceType, SPAN};
+use oxc_span::{GetSpan, SourceType, SPAN};
 use oxc_str::Ident;
 
 use extract::{extract_function, makeprog};
@@ -47,8 +46,8 @@ pub fn extract_deobf_fn(player_js: Arc<String>) -> Result<String, DeobfExtractio
         find_deobf_fn(&program).ok_or(DeobfExtractionError::NotFound("deobf function"))?;
 
     let mut visited = HashSet::new();
-    let mut extracted = vec![(
-        Statement::VariableDeclaration(Box::new_in(
+    let mut extracted = OxVec::from_array_in(
+        [Statement::VariableDeclaration(OxBox::new_in(
             VariableDeclaration {
                 node_id: NodeId::DUMMY.into(),
                 span: SPAN,
@@ -58,7 +57,7 @@ pub fn extract_deobf_fn(player_js: Arc<String>) -> Result<String, DeobfExtractio
                         node_id: NodeId::DUMMY.into(),
                         span: SPAN,
                         kind: oxc_ast::ast::VariableDeclarationKind::Const,
-                        id: BindingPattern::BindingIdentifier(Box::new_in(
+                        id: BindingPattern::BindingIdentifier(OxBox::new_in(
                             BindingIdentifier {
                                 node_id: NodeId::DUMMY.into(),
                                 span: SPAN,
@@ -68,7 +67,7 @@ pub fn extract_deobf_fn(player_js: Arc<String>) -> Result<String, DeobfExtractio
                             &allocator,
                         )),
                         type_annotation: None,
-                        init: Some(Expression::ObjectExpression(Box::new_in(
+                        init: Some(Expression::ObjectExpression(OxBox::new_in(
                             ObjectExpression {
                                 node_id: NodeId::DUMMY.into(),
                                 span: SPAN,
@@ -83,12 +82,12 @@ pub fn extract_deobf_fn(player_js: Arc<String>) -> Result<String, DeobfExtractio
                 declare: false,
             },
             &allocator,
-        )),
-        SPAN,
-    )];
+        ))],
+        &allocator,
+    );
     extract_function(
         &mut program,
-        start_fn.to_owned(),
+        &start_fn,
         &mut visited,
         &mut extracted,
         player_js.clone(),
@@ -99,11 +98,9 @@ pub fn extract_deobf_fn(player_js: Arc<String>) -> Result<String, DeobfExtractio
         return Err(DeobfExtractionError::NotFound("nothing extracted"));
     }
 
-    extracted.sort_by_key(|(_, pos)| pos.start);
-    let extracted_statements =
-        OxVec::from_iter_in(extracted.into_iter().map(|(s, _)| s), &allocator);
+    extracted.sort_by_key(|s| s.span().start);
 
-    let extracted_script = makeprog(extracted_statements, &allocator);
+    let extracted_script = makeprog(extracted, &allocator);
 
     let printed = oxc_codegen::Codegen::new()
         .with_options(oxc_codegen::CodegenOptions {

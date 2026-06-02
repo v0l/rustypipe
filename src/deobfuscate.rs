@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use regex::Regex;
 use reqwest::Client;
-use rquickjs::{Context, Runtime};
+use rquickjs::{CatchResultExt, Context, Runtime};
 use rustypipe_deobf_extractor::{extract_deobf_fn, DEOBF_NSIG_FUNC_NAME, DEOBF_SIG_FUNC_NAME};
 use serde::{Deserialize, Serialize};
 
@@ -64,8 +64,8 @@ impl DeobfData {
 
         Ok(Self {
             js_url: js_url.to_owned(),
-            script: script,
-            sts: sts,
+            script,
+            sts,
         })
     }
 }
@@ -79,24 +79,55 @@ impl Deobfuscator {
             let mut opts = rquickjs::context::EvalOptions::default();
             opts.strict = false;
             ctx.eval_with_options::<(), _>(data.script.as_bytes(), opts)
+                .catch(&ctx)
+                .map_err(DeobfError::from)
         })?;
-        Ok(Self { ctx })
+        let deobf = Self { ctx };
+        deobf.verify()?;
+        Ok(deobf)
+    }
+
+    /// Verify if the deobfuscator successfully processes a random input string
+    fn verify(&self) -> Result<(), DeobfError> {
+        let testinp = util::generate_content_playback_nonce();
+
+        let res = self.deobfuscate_sig(&testinp)?;
+        if res.is_empty() {
+            return Err(DeobfError::Other("sig fn returned empty string".into()));
+        }
+        if res.starts_with("enhanced_except_") || res.ends_with(&testinp) {
+            return Err(DeobfError::Other("sig fn returned an exception".into()));
+        }
+
+        let res = self.deobfuscate_nsig(&testinp)?;
+        if res.is_empty() {
+            return Err(DeobfError::Other("nsig fn returned empty string".into()));
+        }
+        if res.starts_with("enhanced_except_") || res.ends_with(&testinp) {
+            return Err(DeobfError::Other("nsig fn returned an exception".into()));
+        }
+
+        Ok(())
     }
 
     /// Deobfuscate the `s` parameter from the `signature_cipher` field
     pub fn deobfuscate_sig(&self, sig: &str) -> Result<String, DeobfError> {
-        let res = self
-            .ctx
-            .with(|ctx| call_fn(&ctx, DEOBF_SIG_FUNC_NAME, sig))?;
+        let res = self.ctx.with(|ctx| {
+            call_fn(&ctx, DEOBF_SIG_FUNC_NAME, sig)
+                .catch(&ctx)
+                .map_err(DeobfError::from)
+        })?;
         tracing::trace!("deobf sig: {sig} -> {res}");
         Ok(res)
     }
 
     /// Deobfuscate the `n` stream URL parameter to circumvent throttling
     pub fn deobfuscate_nsig(&self, nsig: &str) -> Result<String, DeobfError> {
-        let res = self
-            .ctx
-            .with(|ctx| call_fn(&ctx, DEOBF_NSIG_FUNC_NAME, nsig))?;
+        let res = self.ctx.with(|ctx| {
+            call_fn(&ctx, DEOBF_NSIG_FUNC_NAME, nsig)
+                .catch(&ctx)
+                .map_err(DeobfError::from)
+        })?;
         tracing::trace!("deobf nsig: {nsig} -> {res}");
         if res.starts_with("enhanced_except_") || res.ends_with(nsig) {
             return Err(DeobfError::Other("nsig fn returned an exception".into()));
@@ -108,27 +139,6 @@ impl Deobfuscator {
 fn call_fn(ctx: &rquickjs::Ctx, fn_name: &str, arg: &str) -> Result<String, rquickjs::Error> {
     let f: rquickjs::Function = ctx.globals().get(fn_name)?;
     f.call((arg,))
-}
-
-/// Verify if the deobfuscation function successfully processes a random input string
-fn verify_fn(js_fn: &str, fn_name: &str) -> Result<(), DeobfError> {
-    let rt = Runtime::new()?;
-    let ctx = Context::full(&rt)?;
-    let testinp = util::generate_content_playback_nonce();
-    let res = ctx.with(|ctx| {
-        ctx.eval::<(), _>(js_fn)?;
-        call_fn(&ctx, fn_name, &testinp)
-    })?;
-
-    if res.is_empty() {
-        return Err(DeobfError::Other(
-            "deobfuscation fn returned empty string".into(),
-        ));
-    }
-    if res.starts_with("enhanced_except_") || res.ends_with(&testinp) {
-        return Err(DeobfError::Other("nsig fn returned an exception".into()));
-    }
-    Ok(())
 }
 
 async fn get_player_js_url(http: &Client) -> Result<String, Error> {
@@ -143,7 +153,7 @@ async fn get_player_js_url(http: &Client) -> Result<String, Error> {
         Regex::new(r"https:\\/\\/www\.youtube\.com\\/s\\/player\\/([a-z0-9]{8})\\/").unwrap();
     let player_hash = &player_hash_pattern
         .captures(&text)
-        .ok_or(DeobfError::Extraction("player hash".into()))?[1];
+        .ok_or(DeobfError::Extraction("player hash"))?[1];
 
     Ok(format!(
         "https://www.youtube.com/s/player/{player_hash}/player_ias.vflset/en_US/base.js"
@@ -160,7 +170,7 @@ fn get_sts(player_js: &str) -> Result<String, DeobfError> {
 
     Ok(sts_pattern
         .captures(player_js)
-        .ok_or(DeobfError::Extraction("sts".into()))?[1]
+        .ok_or(DeobfError::Extraction("sts"))?[1]
         .to_owned())
 }
 
@@ -173,11 +183,6 @@ mod tests {
     use path_macro::path;
     use rstest::{fixture, rstest};
     use tracing_test::traced_test;
-
-    // static TEST_JS: Lazy<String> = Lazy::new(|| {
-    //     let js_path = path!(*TESTFILES / "deobf" / "dummy_player.js");
-    //     std::fs::read_to_string(js_path).unwrap()
-    // });
 
     const DEOBF_SCRIPT: &str = r#"var qB={w8:function(a){a.reverse()},
 EC:function(a,b){var c=a[0];a[0]=a[b%a.length];a[b%a.length]=c},
@@ -207,106 +212,11 @@ c[36](c[8],c[32]),c[20](c[25],c[10]),c[2](c[22],c[8]),c[32](c[20],c[16]),c[32](c
         .unwrap()
     }
 
-    // #[test]
-    // fn t_get_sig_fn_name() {
-    //     let dfunc_name = get_sig_fn_name(&TEST_JS).unwrap();
-    //     assert_eq!(dfunc_name, "Rva");
-    // }
-
-    // #[test]
-    // fn t_get_sig_fn() {
-    //     let dcode = get_sig_fn(&TEST_JS).unwrap();
-    //     assert_eq!(dcode, SIG_DEOBF_FUNC);
-    // }
-
     #[rstest]
     fn t_deobfuscate_sig(deobf: Deobfuscator) {
         let dsig = deobf.deobfuscate_sig("GOqGOqGOq0QJ8wRAIgaryQHfplJ9xJSKFywyaSMHuuwZYsoMTAvRvfm51qIGECIA5061zWeyfMPX9hEl_U6f9J0tr7GTJMKyPf5XNrJb5fb5i").unwrap();
         assert_eq!(dsig, "AOq0QJ8wRAIgaryQHmplJ9xJSKFywyaSMHuuwZYsoMTfvRviG51qIGECIA5061zWeyfMPX9hEl_U6f9J0tr7GTJMKyPf5XNrJb5f");
     }
-
-    /*
-    #[test]
-    fn t_get_nsig_fn_names() {
-        let names = get_nsig_fn_names(&TEST_JS).collect::<Vec<_>>();
-        assert_eq!(names, ["Vo"]);
-    }
-
-    #[test]
-    fn t_extract_js_fn() {
-        let base_js = "Wka = function(d){let x=10/2;return /,,[/,913,/](,)}/}let a = 42;";
-        let res = extract_js_fn(base_js, "Wka").unwrap();
-        assert_eq!(
-            res,
-            "var Wka = function(d){let x=10/2;return /,,[/,913,/](,)}/};"
-        );
-    }
-
-    #[test]
-    fn t_extract_js_fn_eviljs() {
-        // Evil JavaScript code containing braces within strings and regular expressions
-        let base_js = "Wka = function(d){var x = [/,,/,913,/(,)}/,\"abcdef}\\\"\",];var y = 10/2/1;return x[1][y];}//some={}random-padding+;";
-        let res = extract_js_fn(base_js, "Wka").unwrap();
-        assert_eq!(
-            res,
-            "var Wka = function(d){var x = [/,,/,913,/(,)}/,\"abcdef}\\\"\",];var y = 10/2/1;return x[1][y];};"
-        );
-    }
-
-    #[test]
-    fn t_extract_js_fn_outside_vars() {
-        let base_js = "let a1 = 42;foo();var b1=11;var da=77;bar();Wka = function(da){var xy=1+2+a1*b1;return xy;}";
-        let res = extract_js_fn(base_js, "Wka").unwrap();
-        // order of variables is non-reproducible
-        assert!(
-            res == "var a1 = 42; var b1=11; var Wka = function(da){var xy=1+2+a1*b1;return xy;};"
-                || res == "var b1=11; var a1 = 42; var Wka = function(da){var xy=1+2+a1*b1;return xy;};",
-            "got {res}"
-        );
-    }
-
-    #[test]
-    fn t_extract_js_fn_outside_vars2() {
-        let base_js = "{let a1 = {v1:1,v2:2}}foo();Wka = function(d){var x=1+2+a1.v1;return x;}";
-        let res = extract_js_fn(base_js, "Wka").unwrap();
-        assert_eq!(
-            res,
-            "var a1 = {v1:1,v2:2}; var Wka = function(d){var x=1+2+a1.v1;return x;};"
-        );
-    }
-
-    #[test]
-    fn t_extract_js_fn_outside_vars3() {
-        let base_js = "Wka = function(d){var x=1+2+a1[0];return x;};let a1=[1,2,3]";
-        let res = extract_js_fn(base_js, "Wka").unwrap();
-        assert_eq!(
-            res,
-            "var a1=[1,2,3]; var Wka = function(d){var x=1+2+a1[0];return x;};"
-        );
-    }
-
-    #[test]
-    fn t_extract_js_fn_outside_vars4() {
-        let base_js = "let a0=123456;let a1=function(a){return a};let Wka = function(d){var x=1+2+a1();return x;}";
-        let res = extract_js_fn(base_js, "Wka").unwrap();
-        assert_eq!(
-            res,
-            "var a1=function(a){return a}; var Wka = function(d){var x=1+2+a1();return x;};"
-        );
-    }
-
-    #[test]
-    fn t_get_nsig_fn() {
-        let res = get_nsig_fn(&TEST_JS).unwrap();
-        assert_eq!(res, NSIG_DEOBF_FUNC);
-    }
-
-    #[test]
-    fn t_get_sts() {
-        let res = get_sts(&TEST_JS).unwrap();
-        assert_eq!(res, "19187");
-    }
-    */
 
     #[rstest]
     fn t_deobfuscate_nsig(deobf: Deobfuscator) {
@@ -345,92 +255,110 @@ c[36](c[8],c[32]),c[20](c[25],c[10]),c[2](c[22],c[8]),c[32](c[20],c[16]),c[32](c
         (url, js_path)
     }
 
-    /*
-    // Test cases from https://github.com/yt-dlp/yt-dlp/blob/master/test/test_youtube_signature.py
+    #[rstest]
+    #[case::p_6ed0d907("6ed0d907", Some(("2aq0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpzEICs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA", "AOq0QJ8wRAIgXmPlOPSBkkUs1bYFYlJCfe29xx8j7v1pDL2QwbdV96sCIEzpWqMGkFR20CFOg51Tp-7vj_EMu-m37KtXJoOySqa0")), None)]
+    #[case::p_3bb1f723("3bb1f723", Some(("2aq0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpzEICs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA", "MyOSJXtKI3m-uME_jv7-pT12gOFC02RFkGoqWpzE0Cs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA")), Some(("gK15nzVyaXE9RsMP3z", "ZFFWFLPWx9DEgQ")))]
+    #[case::p_2f1832d2("2f1832d2", Some(("2aq0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpzEICs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA", "0QJ8wRAIgXmPlOPSBkkUs1bYFYlJCfe29xxAj7v1pDL0QwbdV96sCIEzpWqMGkFR20CFOg51Tp-7vj_EMu-m37KtXJ2OySqa0q")), Some(("YWt1qdbe8SAfkoPHW5d", "RrRjWQOJmBiP")))]
+    #[case::p_643afba4("643afba4", Some(("2aq0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpzEICs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA", "AAOAOq0QJ8wRAIgXmPlOPSBkkUs1bYFYlJCfe29xx8j7vgpDL0QwbdV06sCIEzpWqMGkFR20CFOS21Tp-7vj_EMu-m37KtXJoOy1")), Some(("N5uAlLqm0eg1GyHO", "dCBQOejdq5s-ww")))]
+    #[case::p_363db69b("363db69b", Some(("2aq0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpzEICs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA", "0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpz2ICs6EVdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA")), Some(("eWYu5d5YeY_4LyEDc", "XJQqf-N7Xra3gg")))]
+    #[case::p_4fcd6e4a("4fcd6e4a", Some(("2aq0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpzEICs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA", "wAOAOq0QJ8ARAIgXmPlOPSBkkUs1bYFYlJCfe29xx8q7v1pDL0QwbdV96sCIEzpWqMGkFR20CFOg51Tp-7vj_EMu-m37KtXJoOySqa0")), Some(("o_L251jm8yhZkWtBW", "lXoxI3XvToqn6A")))]
+    #[case::p_20830619("20830619", Some(("2aq0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpzEICs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA", "7AOq0QJ8wRAIgXmPlOPSBkkAs1bYFYlJCfe29xx8jOv1pDL0Q2bdV96sCIEzpWqMGkFR20CFOg51Tp-7vj_EMu-m37KtXJoOySqa0qaw")), Some(("ir9-V6cdbCiyKxhr", "9YE85kNjZiS4")))]
+    #[case::p_8a8ac953("8a8ac953", Some(("2aq0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpzEICs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA", "IAOAOq0QJ8wRAAgXmPlOPSBkkUs1bYFYlJCfe29xx8j7v1pDL0QwbdV96sCIEzpWqMGkFR20CFOg51Tp-7vj_E2u-m37KtXJoOySqa0")), Some(("MiBYeXx_vRREbiCCmh", "RtZYMVvmkE0JE")))]
+    #[case::p_e12fbea4("e12fbea4", Some(("gN7a-hudCuAuPH6fByOk1_GNXN0yNMHShjZXS2VOgsEItAJz0tipeavEOmNdYN-wUtcEqD3bCXjc0iyKfAyZxCBGgIARwsSdQfJ2CJtt", "JC2JfQdSswRAIgGBCxZyAfKyi0cjXCb3DqEctUw-NYdNmOEvaepit0zJAtIEsgOV2SXZjhSHMNy0NXNG_1kOyBf6HPuAuCduh-a")), Some(("kM5r52fugSZRAKHfo3", "XkeRfXIPOkSwfg")))]
+    #[case::p_010fbc8d("010fbc8d", Some(("gN7a-hudCuAuPH6fByOk1_GNXN0yNMHShjZXS2VOgsEItAJz0tipeavEOmNdYN-wUtcEqD3bCXjc0iyKfAyZxCBGgIARwsSdQfJ2CJtt", "ttJC2JfQdSswRAIgGBCxZyAfKyi0cjXCb3DqEctUw-NYdNmOEvaepit2zJAsIEggOVaSXZjhSHMNy0NXNG_1kOyBf6HPuAuCduh-")), Some(("0hlOAlqjFszVvF4Z", "R-H23bZGAsRFTg")))]
+    #[case::p_5ec65609("5ec65609", Some(("AAJAJfQdSswRAIgNSN0GDUcHnCIXkKcF61yLBgDHiX1sUhOJdY4_GxunRYCIDeYNYP_16mQTPm5f1OVq3oV1ijUNYPjP4iUSMAjO9bZ", "AJfQdSswRAIgNSN0GDUcHnCIXkKcF61ZLBgDHiX1sUhOJdY4_GxunRYCIDyYNYP_16mQTPm5f1OVq3oV1ijUNYPjP4iUSMAjO9be")), Some(("6l5CTNx4AzIqH4MXM", "NupToduxHBew1g")))]
+    #[case::p_7862ca1f("7862ca1f", None, Some(("X_LCxVDjAavgE5t", "yxJ1dM6iz5ogUg")))]
+    #[case::p_9216d1f7("9216d1f7", None, Some(("SLp9F5bwjAdhE9F-", "gWnb9IK2DJ8Q1w")))]
+    #[case::p_f8cb7a3b("f8cb7a3b", None, Some(("oBo2h5euWy6osrUt", "ivXHpm7qJjJN")))]
+    #[case::p_2dfe380c("2dfe380c", None, Some(("oBo2h5euWy6osrUt", "3DIBbn3qdQ")))]
+    #[case::p_f1ca6900("f1ca6900", None, Some(("cu3wyu6LQn2hse", "jvxetvmlI9AN9Q")))]
+    #[case::p_8040e515("8040e515", None, Some(("wvOFaY-yjgDuIEg5", "HkfBFDHmgw4rsw")))]
+    #[case::p_e06dea74("e06dea74", None, Some(("AiuodmaDDYw8d3y4bf", "ankd8eza2T6Qmw")))]
+    #[case::p_5dd88d1d("5dd88d1d", None, Some(("kSxKFLeqzv_ZyHSAt", "n8gS8oRlHOxPFA")))]
+    #[case::p_324f67b9("324f67b9", None, Some(("xdftNy7dh9QGnhW", "22qLGxrmX8F1rA")))]
+    #[case::p_4c3f79c5("4c3f79c5", None, Some(("TDCstCG66tEAO5pR9o", "dbxNtZ14c-yWyw")))]
+    #[case::p_c81bbb4a("c81bbb4a", None, Some(("gre3EcLurNY2vqp94", "Z9DfGxWP115WTg")))]
+    #[case::p_1f7d5369("1f7d5369", None, Some(("batNX7sYqIJdkJ", "IhOkL_zxbkOZBw")))]
+    #[case::p_009f1d77("009f1d77", None, Some(("5dwFHw8aFWQUQtffRq", "audescmLUzI3jw")))]
+    #[case::p_dc0c6770("dc0c6770", None, Some(("5EHDMgYLV6HPGk_Mu-kk", "n9lUJLHbxUI0GQ")))]
+    #[case::p_113ca41c("113ca41c", None, Some(("cgYl-tlYkhjT7A", "hI7BBr2zUgcmMg")))]
+    #[case::p_c57c113c("c57c113c", None, Some(("M92UUMHa8PdvPd3wyM", "3hPqLJsiNZx7yA")))]
+    #[case::p_5a3b6271("5a3b6271", None, Some(("B2j7f_UPT4rfje85Lu_e", "m5DmNymaGQ5RdQ")))]
+    #[case::p_7a062b77("7a062b77", None, Some(("NRcE3y3mVtm_cV-W", "VbsCYUATvqlt5w")))]
+    #[case::p_dac945fd("dac945fd", None, Some(("o8BkRxXhuYsBCWi6RplPdP", "3Lx32v_hmzTm6A")))]
+    #[case::p_6f20102c("6f20102c", None, Some(("lE8DhoDmKqnmJJ", "pJTTX6XyJP2BYw")))]
+    #[case::p_cfa9e7cb("cfa9e7cb", None, Some(("aCi3iElgd2kq0bxVbQ", "QX1y8jGb2IbZ0w")))]
+    #[case::p_8c7583ff("8c7583ff", None, Some(("1wWCVpRR96eAmMI87L", "KSkWAVv1ZQxC3A")))]
+    #[case::p_b7910ca8("b7910ca8", None, Some(("_hXMCwMt9qE310D", "LoZMgkkofRMCZQ")))]
+    #[case::p_590f65a6("590f65a6", None, Some(("1tm7-g_A9zsI8_Lay_", "xI4Vem4Put_rOg")))]
+    #[case::p_b22ef6e7("b22ef6e7", None, Some(("b6HcntHGkvBLk_FRf", "kNPW6A7FyP2l8A")))]
+    #[case::p_3400486c("3400486c", None, Some(("lL46g3XifCKUZn1Xfw", "z767lhet6V2Skl")))]
+    #[case::p_20dfca59("20dfca59", None, Some(("-fLCxedkAk4LUTK2", "O8kfRq1y1eyHGw")))]
+    #[case::p_b12cc44b("b12cc44b", None, Some(("keLa5R2U00sR9SQK", "N1OGyujjEwMnLw")))]
+    #[case::p_9c6dfc4a("9c6dfc4a", None, Some(("jbu7ylIosQHyJyJV", "uwI0ESiynAmhNg")))]
+    #[case::p_e7567ecf("e7567ecf", None, Some(("Sy4aDGc0VpYRR9ew_", "5UPOT1VhoZxNLQ")))]
+    #[case::p_d50f54ef("d50f54ef", None, Some(("Ha7507LzRmH3Utygtj", "XFTb2HoeOE5MHg")))]
+    #[case::p_074a8365("074a8365", None, Some(("Ha7507LzRmH3Utygtj", "ufTsrE0IVYrkl8v")))]
+    #[case::p_69f581a5("69f581a5", None, Some(("-qIP447rVlTTwaZjY", "KNcGOksBAvwqQg")))]
+    #[case::p_59b252b9("59b252b9", None, Some(("D3XWVpYgwhLLKNK4AGX", "aZrQ1qWJ5yv5h")))]
+    #[case::p_fc2a56a5("fc2a56a5", None, Some(("qTKWg_Il804jd2kAC", "OtUAm2W6gyzJjB9u")))]
+    #[case::p_a74bf670("a74bf670", None, Some(("kM5r52fugSZRAKHfo3", "hQP7k1hA22OrNTnq")))]
+    #[case::p_6275f73c("6275f73c", None, Some(("kM5r52fugSZRAKHfo3", "-I03XF0iyf6I_X0A")))]
+    #[case::p_20c72c18("20c72c18", None, Some(("kM5r52fugSZRAKHfo3", "-I03XF0iyf6I_X0A")))]
+    #[case::p_9fe2e06e("9fe2e06e", None, Some(("kM5r52fugSZRAKHfo3", "6r5ekNIiEMPutZy")))]
+    #[case::p_680f8c75("680f8c75", None, Some(("kM5r52fugSZRAKHfo3", "0ml9caTwpa55Jf")))]
+    #[case::p_14397202("14397202", None, Some(("kM5r52fugSZRAKHfo3", "ozZFAN21okDdJTa")))]
+    #[case::p_5dcb2c1f("5dcb2c1f", None, Some(("kM5r52fugSZRAKHfo3", "p7iTbRZDYAF")))]
+    #[case::p_a10d7fcc("a10d7fcc", None, Some(("kM5r52fugSZRAKHfo3", "9Zue7DDHJSD")))]
+    #[case::p_8e20cb06("8e20cb06", None, Some(("kM5r52fugSZRAKHfo3", "5-4tTneTROTpMzba")))]
+    #[case::p_ef259203("ef259203", None, Some(("rPqBC01nJpqhhi2iA2U", "hY7dbiKFT51UIA")))]
+    // JSC
+    #[case::p_74edf1a3("74edf1a3", Some(("NJAJEij0EwRgIhAI0KExTgjfPk-MPM9MAdzyyPRt=BM8-XO5tm5hlMCSVpAiEAv7eP3CURqZNSPow8BXXAoazVoXgeMP7gH9BdylHCwgw=gwzz", "NJAJEij0EwRgIhAI0KExTgjfPk-MPM9MAdzyyPRt=BM8-XO5tm5hzMCSVpAiEAv7eP3CURqZNSPow8BXXAoazVoXgeMP7gH9BdylHCwgw=gwzl")), Some(("IlLiA21ny7gqA2m4p37", "9nRTxrbM1f0yHg")))]
+    #[case::p_901741ab("901741ab", Some(("NJAJEij0EwRgIhAI0KExTgjfPk-MPM9MAdzyyPRt=BM8-XO5tm5hlMCSVpAiEAv7eP3CURqZNSPow8BXXAoazVoXgeMP7gH9BdylHCwgw=gwzz", "wgwCHlydB9Hg7PMegXoVzaoAXXB8woPSNZqRUC3Pe7vAEiApVSCMlhwmt5ON-8MB=5RPyyzdAM9MPM-kPfjgTxEK0IAhIgRwE0jiEJA")), Some(("BQoJvGBkC2nj1ZZLK-", "UMPovvBZRh-sjb")))]
+    #[case::p_e7573094("e7573094", Some(("NJAJEij0EwRgIhAI0KExTgjfPk-MPM9MAdzyyPRt=BM8-XO5tm5hlMCSVpAiEAv7eP3CURqZNSPow8BXXAoazVoXgeMP7gH9BdylHCwgw=gwzz", "yEij0EwRgIhAI0KExTgjfPk-MPM9MAdzyNPRt=BM8-XO5tm5hlMCSVNAiEAvpeP3CURqZJSPow8BXXAoazVoXgeMP7gH9BdylHCwgw=g")), Some(("IlLiA21ny7gqA2m4p37", "3KuQ3235dojTSjo4")))]
+    #[case::p_9fcf08e8("9fcf08e8", None, Some(("4JRSxxN0E_fLVnxmd", "xhAoMP8xPcR5wg")))]
+    #[case::p_21cd2156("21cd2156", None, Some(("16EF3jx-Mr_TLuGH", "OQJDc7IrlWCkfg")))]
+    #[case::p_76ad2fe8("76ad2fe8", None, Some(("V8pdMGD0Sz_M0DRT", "rBnTGCWGFpwByA")))]
+    #[case::p_631d3938("631d3938", None, Some(("KBx1qz7jMhxELa8c", "ttPvh7WIptsgSw")))]
     #[tokio::test]
-    #[traced_test]
-    async fn sig_tests() {
-        let cases = [
-            ("6ed0d907", "AOq0QJ8wRAIgXmPlOPSBkkUs1bYFYlJCfe29xx8j7v1pDL2QwbdV96sCIEzpWqMGkFR20CFOg51Tp-7vj_EMu-m37KtXJoOySqa0"),
-            ("3bb1f723", "MyOSJXtKI3m-uME_jv7-pT12gOFC02RFkGoqWpzE0Cs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA"),
-            ("2f1832d2", "0QJ8wRAIgXmPlOPSBkkUs1bYFYlJCfe29xxAj7v1pDL0QwbdV96sCIEzpWqMGkFR20CFOg51Tp-7vj_EMu-m37KtXJ2OySqa0q"),
-            ("643afba4", "AAOAOq0QJ8wRAIgXmPlOPSBkkUs1bYFYlJCfe29xx8j7vgpDL0QwbdV06sCIEzpWqMGkFR20CFOS21Tp-7vj_EMu-m37KtXJoOy1"),
-            ("363db69b", "0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpz2ICs6EVdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA"),
-            ("6450230e", "qax0aqSyOoJXtK73m-uME_jv7-pT152OFC02RFkGMqWpzEICs69VdbwQ0LDp1v7j8gx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA"),
-        ];
+    async fn sig_tests(
+        #[case] js_hash: &str,
+        #[case] sig: Option<(&str, &str)>,
+        #[case] nsig: Option<(&str, &str)>,
+    ) {
+        let (js_url, js_path) = player_js_file(js_hash).await;
+        let player_js = std::fs::read_to_string(js_path).unwrap();
+        let deobf_data = DeobfData::extract_fns(&js_url, player_js.into()).unwrap();
+        let deobf = match Deobfuscator::new(&deobf_data) {
+            Ok(deobf) => deobf,
+            Err(e) => {
+                println!("{}", &deobf_data.script);
+                panic!("could not build deobfuscator: {e}")
+            }
+        };
 
-        for (js_hash, exp_sig) in cases {
-            let span = tracing::span!(tracing::Level::ERROR, "sig_test", js_hash);
-            let _enter = span.enter();
+        if let Some((sig, expected)) = sig {
+            let deobf_sig = match deobf.deobfuscate_sig(sig) {
+                Ok(s) => s,
+                Err(e) => {
+                    println!("{}", &deobf_data.script);
+                    panic!("sig deobf error: {e}");
+                }
+            };
+            assert_eq!(deobf_sig, expected, "sig");
+        }
 
-            let (js_url, js_path) = player_js_file(js_hash).await;
-            let player_js = std::fs::read_to_string(js_path).unwrap();
-            let deobf_data = DeobfData::extract_fns(&js_url, &player_js).unwrap();
-            let deobf = Deobfuscator::new(&deobf_data).unwrap();
-
-            let deobf_sig = deobf.deobfuscate_sig("2aq0aqSyOoJXtK73m-uME_jv7-pT15gOFC02RFkGMqWpzEICs69VdbwQ0LDp1v7j8xx92efCJlYFYb1sUkkBSPOlPmXgIARw8JQ0qOAOAA").unwrap();
-            assert_eq!(deobf_sig, exp_sig, "[{js_hash}]");
+        if let Some((nsig, expected)) = nsig {
+            let deobf_nsig = match deobf.deobfuscate_nsig(nsig) {
+                Ok(s) => s,
+                Err(e) => {
+                    println!("{}", &deobf_data.script);
+                    panic!("nsig deobf error: {e}");
+                }
+            };
+            assert_eq!(deobf_nsig, expected, "nsig");
         }
     }
-
-    #[tokio::test]
-    #[traced_test]
-    async fn nsig_tests() {
-        let cases = [
-            ("7862ca1f", "X_LCxVDjAavgE5t", "yxJ1dM6iz5ogUg"),
-            ("9216d1f7", "SLp9F5bwjAdhE9F-", "gWnb9IK2DJ8Q1w"),
-            ("f8cb7a3b", "oBo2h5euWy6osrUt", "ivXHpm7qJjJN"),
-            ("2dfe380c", "oBo2h5euWy6osrUt", "3DIBbn3qdQ"),
-            ("f1ca6900", "cu3wyu6LQn2hse", "jvxetvmlI9AN9Q"),
-            ("8040e515", "wvOFaY-yjgDuIEg5", "HkfBFDHmgw4rsw"),
-            ("e06dea74", "AiuodmaDDYw8d3y4bf", "ankd8eza2T6Qmw"),
-            ("5dd88d1d", "kSxKFLeqzv_ZyHSAt", "n8gS8oRlHOxPFA"),
-            ("324f67b9", "xdftNy7dh9QGnhW", "22qLGxrmX8F1rA"),
-            ("4c3f79c5", "TDCstCG66tEAO5pR9o", "dbxNtZ14c-yWyw"),
-            ("c81bbb4a", "gre3EcLurNY2vqp94", "Z9DfGxWP115WTg"),
-            ("1f7d5369", "batNX7sYqIJdkJ", "IhOkL_zxbkOZBw"),
-            ("009f1d77", "5dwFHw8aFWQUQtffRq", "audescmLUzI3jw"),
-            ("dc0c6770", "5EHDMgYLV6HPGk_Mu-kk", "n9lUJLHbxUI0GQ"),
-            ("113ca41c", "cgYl-tlYkhjT7A", "hI7BBr2zUgcmMg"),
-            ("c57c113c", "M92UUMHa8PdvPd3wyM", "3hPqLJsiNZx7yA"),
-            ("5a3b6271", "B2j7f_UPT4rfje85Lu_e", "m5DmNymaGQ5RdQ"),
-            ("7a062b77", "NRcE3y3mVtm_cV-W", "VbsCYUATvqlt5w"),
-            ("dac945fd", "o8BkRxXhuYsBCWi6RplPdP", "3Lx32v_hmzTm6A"),
-            ("6f20102c", "lE8DhoDmKqnmJJ", "pJTTX6XyJP2BYw"),
-            ("cfa9e7cb", "aCi3iElgd2kq0bxVbQ", "QX1y8jGb2IbZ0w"),
-            ("8c7583ff", "1wWCVpRR96eAmMI87L", "KSkWAVv1ZQxC3A"),
-            ("b7910ca8", "_hXMCwMt9qE310D", "LoZMgkkofRMCZQ"),
-            ("590f65a6", "1tm7-g_A9zsI8_Lay_", "xI4Vem4Put_rOg"),
-            ("b22ef6e7", "b6HcntHGkvBLk_FRf", "kNPW6A7FyP2l8A"),
-            ("3400486c", "lL46g3XifCKUZn1Xfw", "z767lhet6V2Skl"),
-            ("20dfca59", "-fLCxedkAk4LUTK2", "O8kfRq1y1eyHGw"),
-            ("b12cc44b", "keLa5R2U00sR9SQK", "N1OGyujjEwMnLw"),
-            ("3bb1f723", "gK15nzVyaXE9RsMP3z", "ZFFWFLPWx9DEgQ"),
-            ("2f1832d2", "YWt1qdbe8SAfkoPHW5d", "RrRjWQOJmBiP"),
-            ("19d2ae9d", "YWt1qdbe8SAfkoPHW5d", "CS6dVTYzpZrAZ5TD"),
-            ("e7567ecf", "Sy4aDGc0VpYRR9ew_", "5UPOT1VhoZxNLQ"),
-            ("d50f54ef", "Ha7507LzRmH3Utygtj", "XFTb2HoeOE5MHg"),
-            ("074a8365", "Ha7507LzRmH3Utygtj", "ufTsrE0IVYrkl8v"),
-            ("643afba4", "N5uAlLqm0eg1GyHO", "dCBQOejdq5s-ww"),
-            ("69f581a5", "-qIP447rVlTTwaZjY", "KNcGOksBAvwqQg"),
-            ("363db69b", "eWYu5d5YeY_4LyEDc", "XJQqf-N7Xra3gg"),
-            ("6450230e", "eWYu5d5YeY_4LyEDc", "VfULHmlBUoDPVMN"),
-        ];
-
-        for (js_hash, nsig_in, exp_nsig) in cases {
-            let span = tracing::span!(tracing::Level::ERROR, "nsig_test", js_hash);
-            let _enter = span.enter();
-
-            let (js_url, js_path) = player_js_file(js_hash).await;
-            let player_js = std::fs::read_to_string(js_path).unwrap();
-            let deobf_data = DeobfData::extract_fns(&js_url, &player_js).expect(js_hash);
-            let deobf = Deobfuscator::new(&deobf_data).expect(js_hash);
-
-            let deobf_nsig = deobf.deobfuscate_nsig(nsig_in).expect(js_hash);
-            assert_eq!(deobf_nsig, exp_nsig, "[{js_hash}]");
-        }
-    }
-    */
 
     #[tokio::test]
     #[traced_test]

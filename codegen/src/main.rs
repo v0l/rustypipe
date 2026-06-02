@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 #![warn(clippy::todo)]
 
 mod abtest;
