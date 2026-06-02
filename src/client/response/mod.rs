@@ -709,15 +709,15 @@ pub(crate) struct ImageViewOl {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ImageViewOverlay {
-    pub thumbnail_overlay_badge_view_model: ThumbnailOverlayBadgeViewModel,
+    pub thumbnail_bottom_overlay_view_model: ThumbnailBottomOverlayViewModel,
 }
 
 #[serde_as]
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct ThumbnailOverlayBadgeViewModel {
+pub(crate) struct ThumbnailBottomOverlayViewModel {
     #[serde_as(as = "VecSkipError<_>")]
-    pub thumbnail_badges: Vec<ThumbnailBadges>,
+    pub badges: Vec<ThumbnailBadges>,
 }
 
 #[derive(Debug, Deserialize)]
