@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use serde_with::{rust::deserialize_ignore_any, serde_as, VecSkipError};
 
-use crate::serializer::text::Text;
+use crate::serializer::{text::Text, MapResult};
 
 use super::{
     music_item::{ListMusicItem, MusicCardShelf, MusicShelf},
@@ -32,15 +32,13 @@ pub(crate) struct Contents {
 }
 
 #[allow(clippy::enum_variant_names)]
-#[serde_as]
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum ItemSection {
     MusicShelfRenderer(MusicShelf),
     MusicCardShelfRenderer(MusicCardShelf),
     ItemSectionRenderer {
-        #[serde_as(as = "VecSkipError<_>")]
-        contents: Vec<ShowingResultsFor>,
+        contents: MapResult<Vec<ItemSectionRendererItem>>,
     },
     #[serde(other, deserialize_with = "deserialize_ignore_any")]
     None,
@@ -48,8 +46,11 @@ pub(crate) enum ItemSection {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct ShowingResultsFor {
-    pub showing_results_for_renderer: ShowingResultsForRenderer,
+pub(crate) enum ItemSectionRendererItem {
+    MusicResponsiveListItemRenderer(ListMusicItem),
+    ShowingResultsForRenderer(ShowingResultsForRenderer),
+    #[serde(other, deserialize_with = "deserialize_ignore_any")]
+    None,
 }
 
 #[serde_as]

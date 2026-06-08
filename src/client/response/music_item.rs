@@ -1,7 +1,9 @@
+use double_ended_peekable::DoubleEndedPeekableExt;
 use serde::Deserialize;
 use serde_with::{rust::deserialize_ignore_any, serde_as, DefaultOnError, VecSkipError};
 
 use crate::{
+    error::ExtractionError,
     model::{
         self, traits::FromYtItem, AlbumId, AlbumItem, AlbumType, ArtistId, ArtistItem, ChannelId,
         MusicItem, MusicItemType, MusicPlaylistItem, TrackItem, UserItem,
@@ -264,7 +266,7 @@ pub(crate) enum PlaylistPanelVideo {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct QueueMusicItem {
-    pub video_id: String,
+    pub video_id: Option<String>,
     #[serde_as(as = "Text")]
     pub title: String,
     #[serde_as(as = "Option<Text>")]
@@ -279,6 +281,8 @@ pub(crate) struct QueueMusicItem {
     #[serde(default)]
     pub thumbnail: Thumbnails,
     pub menu: Option<MusicItemMenu>,
+    /// Alternative source for Video ID
+    pub navigation_endpoint: Option<NavigationEndpoint>,
 }
 
 #[derive(Default, Debug, Deserialize)]
@@ -658,12 +662,14 @@ impl MusicListMapper {
                                 ..Default::default()
                             }
                         } else {
-                            let mut subtitle_parts = c2
+                            let subtitle_parts = c2
                                 .ok_or_else(|| format!("track {id}: could not get subtitle"))?
                                 .renderer
                                 .text
                                 .split(util::DOT_SEPARATOR)
                                 .into_iter();
+                            let subtitle_parts_len = subtitle_parts.len();
+                            let mut subtitle_parts = subtitle_parts.double_ended_peekable();
 
                             // Is this a related video?
                             if item.item_height == ItemHeight::Compact {
@@ -692,8 +698,17 @@ impl MusicListMapper {
                                 }
                             } else {
                                 // Skip first part (track type)
-                                if subtitle_parts.len() > 3
-                                    || (vtype == MusicVideoType::Video && subtitle_parts.len() == 2)
+                                // Track (main search): Track type * Artists * View count
+                                // Track (main search featured): {Track type * Artists * Duration}, {View count}
+                                // Track (dedicated): {Artists * Album * Duration}, {View count}
+                                // Video: [Track type] * Artists * View count * (Duration)
+
+                                // If last part is not duration, remove first part (from main search)
+
+                                if subtitle_parts_len > 3
+                                    || !subtitle_parts.peek_back().is_some_and(|p| {
+                                        util::parse_video_length(p.first_str()).is_some()
+                                    })
                                 {
                                     subtitle_parts.next();
                                 }
@@ -1248,6 +1263,20 @@ impl MusicListMapper {
         }
     }
 
+    pub fn add_list_item(&mut self, item: ListMusicItem) -> Option<MusicItemType> {
+        match self.map_list_item(item) {
+            Ok(et) => et,
+            Err(e) => {
+                self.warnings.push(e);
+                None
+            }
+        }
+    }
+
+    pub fn add_warning(&mut self, warning: String) {
+        self.warnings.push(warning);
+    }
+
     pub fn add_warnings(&mut self, warnings: &mut Vec<String>) {
         self.warnings.append(warnings);
     }
@@ -1395,23 +1424,45 @@ pub(crate) fn map_album_type(txt: &str, lang: Language) -> AlbumType {
         .unwrap_or_default()
 }
 
-pub(crate) fn map_queue_item(item: QueueMusicItem, lang: Language) -> MapResult<TrackItem> {
+pub(crate) fn map_queue_item(
+    item: QueueMusicItem,
+    lang: Language,
+) -> Result<MapResult<TrackItem>, ExtractionError> {
     let mut warnings = Vec::new();
     let mut subtitle_parts = item.long_byline_text.split(util::DOT_SEPARATOR).into_iter();
 
-    let is_video = !item
-        .thumbnail
-        .thumbnails
-        .first()
-        .map(|tn| tn.height == tn.width)
-        .unwrap_or_default();
+    let nav_wep = item.navigation_endpoint.and_then(|itm| {
+        if let NavigationEndpoint::Watch { watch_endpoint } = itm {
+            Some(watch_endpoint)
+        } else {
+            None
+        }
+    });
+
+    let mv_type = nav_wep
+        .as_ref()
+        .map(|wep| {
+            wep.watch_endpoint_music_supported_configs
+                .watch_endpoint_music_config
+                .music_video_type
+        })
+        .unwrap_or_else(|| {
+            MusicVideoType::from_is_video(
+                !item
+                    .thumbnail
+                    .thumbnails
+                    .first()
+                    .map(|tn| tn.height == tn.width)
+                    .unwrap_or_default(),
+            )
+        });
 
     let artist_p = subtitle_parts.next();
     let (artists, by_va) = map_artists(artist_p);
     let artist_id = map_artist_id_fallback(item.menu, artists.first());
 
     let subtitle_p2 = subtitle_parts.next();
-    let (album, view_count) = if is_video {
+    let (album, view_count) = if mv_type.is_video() {
         (
             None,
             subtitle_p2
@@ -1424,9 +1475,14 @@ pub(crate) fn map_queue_item(item: QueueMusicItem, lang: Language) -> MapResult<
         )
     };
 
-    MapResult {
+    let video_id = item
+        .video_id
+        .or(nav_wep.map(|wep| wep.video_id))
+        .ok_or(ExtractionError::InvalidData("missing video ID".into()))?;
+
+    Ok(MapResult {
         c: TrackItem {
-            id: item.video_id,
+            id: video_id,
             name: item.title,
             duration: item
                 .length_text
@@ -1436,13 +1492,13 @@ pub(crate) fn map_queue_item(item: QueueMusicItem, lang: Language) -> MapResult<
             artist_id,
             album,
             view_count,
-            track_type: MusicVideoType::from_is_video(is_video).into(),
+            track_type: mv_type.into(),
             track_nr: None,
             by_va,
             unavailable: false,
         },
         warnings,
-    }
+    })
 }
 
 #[cfg(test)]

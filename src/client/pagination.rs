@@ -189,9 +189,15 @@ impl MapResponse<Paginator<MusicItem>> for response::MusicContinuation {
                 mapper.add_warnings(&mut panel.contents.warnings);
                 panel.contents.c.into_iter().for_each(|item| {
                     if let PlaylistPanelVideo::PlaylistPanelVideoRenderer(item) = item {
-                        let mut track = map_queue_item(item, ctx.lang);
-                        mapper.add_item(MusicItem::Track(track.c));
-                        mapper.add_warnings(&mut track.warnings);
+                        match map_queue_item(item, ctx.lang) {
+                            Ok(mut track) => {
+                                mapper.add_item(MusicItem::Track(track.c));
+                                mapper.add_warnings(&mut track.warnings);
+                            }
+                            Err(e) => {
+                                mapper.add_warning(e.to_string());
+                            }
+                        }
                     }
                 });
             }

@@ -3,7 +3,7 @@ use std::{borrow::Cow, fmt::Debug};
 use serde::Serialize;
 
 use crate::{
-    client::response::music_item::MusicListMapper,
+    client::response::{music_item::MusicListMapper, music_search::ItemSectionRendererItem},
     error::{Error, ExtractionError},
     model::{
         paginator::{ContinuationEndpoint, Paginator},
@@ -179,9 +179,22 @@ impl<T: FromYtItem> MapResponse<MusicSearchResult<T>> for response::MusicSearch 
             response::music_search::ItemSection::MusicCardShelfRenderer(card) => {
                 mapper.map_card(card);
             }
-            response::music_search::ItemSection::ItemSectionRenderer { contents } => {
-                if let Some(corrected) = contents.into_iter().next() {
-                    corrected_query = Some(corrected.showing_results_for_renderer.corrected_query);
+            response::music_search::ItemSection::ItemSectionRenderer { mut contents } => {
+                mapper.add_warnings(&mut contents.warnings);
+                for item in contents.c {
+                    match item {
+                        ItemSectionRendererItem::MusicResponsiveListItemRenderer(
+                            list_music_item,
+                        ) => {
+                            mapper.add_list_item(list_music_item);
+                        }
+                        ItemSectionRendererItem::ShowingResultsForRenderer(
+                            showing_results_for_renderer,
+                        ) => {
+                            corrected_query = Some(showing_results_for_renderer.corrected_query);
+                        }
+                        ItemSectionRendererItem::None => {}
+                    }
                 }
             }
             response::music_search::ItemSection::None => {}
@@ -266,6 +279,7 @@ mod tests {
     #[case::radio("radio")]
     #[case::artist("artist")]
     #[case::live("live")]
+    #[case::artist_20260603("artist_20260603")]
     fn map_music_search_main(#[case] name: &str) {
         let json_path = path!(*TESTFILES / "music_search" / format!("main_{name}.json"));
         let json_file = File::open(json_path).unwrap();

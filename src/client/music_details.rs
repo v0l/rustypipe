@@ -207,7 +207,7 @@ impl MapResponse<TrackDetails> for response::MusicDetails {
                 response::music_item::PlaylistPanelVideo::None => None,
             })
             .ok_or(ExtractionError::InvalidData(Cow::Borrowed("no video item")))?;
-        let mut track = map_queue_item(track_item, ctx.lang);
+        let mut track = map_queue_item(track_item, ctx.lang)?;
 
         let mut warnings = content.contents.warnings;
         warnings.append(&mut track.warnings);
@@ -254,9 +254,16 @@ impl MapResponse<Paginator<TrackItem>> for response::MusicDetails {
             .into_iter()
             .filter_map(|item| match item {
                 response::music_item::PlaylistPanelVideo::PlaylistPanelVideoRenderer(item) => {
-                    let mut track = map_queue_item(item, ctx.lang);
-                    warnings.append(&mut track.warnings);
-                    Some(track.c)
+                    match map_queue_item(item, ctx.lang) {
+                        Ok(mut track) => {
+                            warnings.append(&mut track.warnings);
+                            Some(track.c)
+                        }
+                        Err(e) => {
+                            warnings.push(e.to_string());
+                            None
+                        }
+                    }
                 }
                 response::music_item::PlaylistPanelVideo::None => None,
             })
@@ -393,6 +400,7 @@ mod tests {
 
     #[rstest]
     #[case::mv("mv", "ZeerrnuLi5E")]
+    #[case::mv_20260603("mv_20260603", "ZeerrnuLi5E")]
     #[case::track("track", "7nigXQS1Xb0")]
     fn map_music_details(#[case] name: &str, #[case] id: &str) {
         let json_path = path!(*TESTFILES / "music_details" / format!("details_{name}.json"));

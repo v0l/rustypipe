@@ -55,6 +55,7 @@ quick-xml = { version = "0.37.0", features = ["serialize"] }
 tracing = { version = "0.1.0", features = ["log"] }
 log = "0.4.0"
 localzone = "0.3.1"
+double-ended-peekable = "0.1.0"
 
 # CLI
 indicatif = "0.17.0"
@@ -114,6 +115,7 @@ data-encoding.workspace = true
 urlencoding.workspace = true
 tracing.workspace = true
 localzone.workspace = true
+double-ended-peekable.workspace = true
 quick-xml = { workspace = true, optional = true }
 rustypipe-deobf-extractor.workspace = true
 

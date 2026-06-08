@@ -1,0 +1,815 @@
+---
+source: src/client/music_search.rs
+expression: map_res.c
+---
+MusicSearchResult(
+  items: Paginator(
+    count: Some(30),
+    items: [
+      Artist(ArtistItem(
+        id: "UCPC0L1d253x-KuMNwa05TpA",
+        name: "Taylor Swift",
+        avatar: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/RCpTA6EXJQyjVFDosWOKa2SMmqkua_lA9mHPDWWciLwgqpZLz-k8rXWRF_367trrQ7up9BUwCbk6kRk=w60-h60-p-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/RCpTA6EXJQyjVFDosWOKa2SMmqkua_lA9mHPDWWciLwgqpZLz-k8rXWRF_367trrQ7up9BUwCbk6kRk=w120-h120-p-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        subscriber_count: Some(375000000),
+      )),
+      Track(TrackItem(
+        id: "7nVctvQVz0U",
+        name: "The Fate of Ophelia",
+        duration: Some(227),
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/ZpWD37EEQE_LVuQ_O03cRmz5mZA7jG0gKGLt-49uHNDX6DycysijGGSOX9woU-OfQR5jyahz3aEdmBmm3A=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/ZpWD37EEQE_LVuQ_O03cRmz5mZA7jG0gKGLt-49uHNDX6DycysijGGSOX9woU-OfQR5jyahz3aEdmBmm3A=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: None,
+            name: "Song",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album: None,
+        view_count: Some(650000000),
+        track_type: track,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Track(TrackItem(
+        id: "Qc0sEMYv620",
+        name: "Out Of The Woods (Taylor\'s Version)",
+        duration: Some(236),
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/gj8tAERbPzlAoLI6knG2Yv1JiB9kv_pFwckfFHWUS6RcnQonszeMyxTdDEdOxCRNFmMezvwEBeRPwNSy3Q=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/gj8tAERbPzlAoLI6knG2Yv1JiB9kv_pFwckfFHWUS6RcnQonszeMyxTdDEdOxCRNFmMezvwEBeRPwNSy3Q=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: None,
+            name: "Song",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album: None,
+        view_count: Some(30000000),
+        track_type: track,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Track(TrackItem(
+        id: "DDIcJUf3Al4",
+        name: "Starlight",
+        duration: Some(221),
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/4DDgDnCVMgPB8TBvd26Yt4gEvBN8zymEdEBnfRzjleANB6PdEe8ZcNWn_-sXMyAJ5_2egN8wYXOHf4F-=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/4DDgDnCVMgPB8TBvd26Yt4gEvBN8zymEdEBnfRzjleANB6PdEe8ZcNWn_-sXMyAJ5_2egN8wYXOHf4F-=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: None,
+            name: "Song",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album: None,
+        view_count: Some(10000000),
+        track_type: track,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Album(AlbumItem(
+        id: "MPREb_p6BGcsuOpGt",
+        name: "The Life of a Showgirl",
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/ZpWD37EEQE_LVuQ_O03cRmz5mZA7jG0gKGLt-49uHNDX6DycysijGGSOX9woU-OfQR5jyahz3aEdmBmm3A=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/ZpWD37EEQE_LVuQ_O03cRmz5mZA7jG0gKGLt-49uHNDX6DycysijGGSOX9woU-OfQR5jyahz3aEdmBmm3A=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/ZpWD37EEQE_LVuQ_O03cRmz5mZA7jG0gKGLt-49uHNDX6DycysijGGSOX9woU-OfQR5jyahz3aEdmBmm3A=w226-h226-l90-rj",
+            width: 226,
+            height: 226,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/ZpWD37EEQE_LVuQ_O03cRmz5mZA7jG0gKGLt-49uHNDX6DycysijGGSOX9woU-OfQR5jyahz3aEdmBmm3A=w544-h544-l90-rj",
+            width: 544,
+            height: 544,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+            name: "Taylor Swift",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album_type: album,
+        year: Some(2025),
+        by_va: false,
+      )),
+      Playlist(MusicPlaylistItem(
+        id: "RDCLAK5uy_mzXJjbWkgn116YtozMdS4kAgaPhjIWqBg",
+        name: "Taylor Swift Eras Setlist",
+        thumbnail: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/A59BQG7X0v_lyJqDjqhq0G83r_Lck-7puOITTfhKc-khapWkrtOBNLwvp_fLy34e960OLIRyJ5zPEfw=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/A59BQG7X0v_lyJqDjqhq0G83r_Lck-7puOITTfhKc-khapWkrtOBNLwvp_fLy34e960OLIRyJ5zPEfw=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/A59BQG7X0v_lyJqDjqhq0G83r_Lck-7puOITTfhKc-khapWkrtOBNLwvp_fLy34e960OLIRyJ5zPEfw=w226-h226-l90-rj",
+            width: 226,
+            height: 226,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/A59BQG7X0v_lyJqDjqhq0G83r_Lck-7puOITTfhKc-khapWkrtOBNLwvp_fLy34e960OLIRyJ5zPEfw=w544-h544-l90-rj",
+            width: 544,
+            height: 544,
+          ),
+        ],
+        channel: None,
+        track_count: Some(44),
+        from_ytm: true,
+        is_podcast: false,
+      )),
+      Playlist(MusicPlaylistItem(
+        id: "RDCLAK5uy_k1272v-yXtLJm7gmMiAxjOl-vh5aEC11A",
+        name: "Presenting Taylor Swift",
+        thumbnail: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/jvshZlSlG9Kc5RRuzl-dT4RWigZeKhyg1pA1wE-zNOy5Wm2Du-ILxI-dbH-Fu-zA-fwqk-FtK5a_09w=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/jvshZlSlG9Kc5RRuzl-dT4RWigZeKhyg1pA1wE-zNOy5Wm2Du-ILxI-dbH-Fu-zA-fwqk-FtK5a_09w=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/jvshZlSlG9Kc5RRuzl-dT4RWigZeKhyg1pA1wE-zNOy5Wm2Du-ILxI-dbH-Fu-zA-fwqk-FtK5a_09w=w226-h226-l90-rj",
+            width: 226,
+            height: 226,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/jvshZlSlG9Kc5RRuzl-dT4RWigZeKhyg1pA1wE-zNOy5Wm2Du-ILxI-dbH-Fu-zA-fwqk-FtK5a_09w=w544-h544-l90-rj",
+            width: 544,
+            height: 544,
+          ),
+        ],
+        channel: None,
+        track_count: Some(121),
+        from_ytm: true,
+        is_podcast: false,
+      )),
+      Album(AlbumItem(
+        id: "MPREb_BdDqjcHkOwb",
+        name: "reputation",
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/RuKPkn6LLmXNOUcyRqh0zQbMWTpZDhHnkxHEZHrv6J8AbxLwemm9F0xaPpHX51WB_Xlj00My9vpZ_zRh=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/RuKPkn6LLmXNOUcyRqh0zQbMWTpZDhHnkxHEZHrv6J8AbxLwemm9F0xaPpHX51WB_Xlj00My9vpZ_zRh=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/RuKPkn6LLmXNOUcyRqh0zQbMWTpZDhHnkxHEZHrv6J8AbxLwemm9F0xaPpHX51WB_Xlj00My9vpZ_zRh=w226-h226-l90-rj",
+            width: 226,
+            height: 226,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/RuKPkn6LLmXNOUcyRqh0zQbMWTpZDhHnkxHEZHrv6J8AbxLwemm9F0xaPpHX51WB_Xlj00My9vpZ_zRh=w544-h544-l90-rj",
+            width: 544,
+            height: 544,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+            name: "Taylor Swift",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album_type: album,
+        year: Some(2017),
+        by_va: false,
+      )),
+      Album(AlbumItem(
+        id: "MPREb_7u82vYqpamW",
+        name: "Speak Now (Taylor\'s Version)",
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/PzdFvhZwBo2kxfifFF82vShEUh8xEQfvoUTRIUBvZjs3ibCmTqMQZ6ZL03tPz1iwjP4UH6xB0CAGPwqj=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/PzdFvhZwBo2kxfifFF82vShEUh8xEQfvoUTRIUBvZjs3ibCmTqMQZ6ZL03tPz1iwjP4UH6xB0CAGPwqj=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/PzdFvhZwBo2kxfifFF82vShEUh8xEQfvoUTRIUBvZjs3ibCmTqMQZ6ZL03tPz1iwjP4UH6xB0CAGPwqj=w226-h226-l90-rj",
+            width: 226,
+            height: 226,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/PzdFvhZwBo2kxfifFF82vShEUh8xEQfvoUTRIUBvZjs3ibCmTqMQZ6ZL03tPz1iwjP4UH6xB0CAGPwqj=w544-h544-l90-rj",
+            width: 544,
+            height: 544,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+            name: "Taylor Swift",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album_type: album,
+        year: Some(2023),
+        by_va: false,
+      )),
+      Track(TrackItem(
+        id: "e7yg0A-PCTI",
+        name: "Love Story (Taylor’s Version)",
+        duration: None,
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/huIYugJjpimikk-tSDJyDU09Jr8vDVJuLOh5uGG6T45c5MEtYvFW_9NlqkHHSaLl231kLBgAS8rtDfQ=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/huIYugJjpimikk-tSDJyDU09Jr8vDVJuLOh5uGG6T45c5MEtYvFW_9NlqkHHSaLl231kLBgAS8rtDfQ=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+            name: "Taylor Swift",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album: None,
+        view_count: Some(259000000),
+        track_type: track,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Track(TrackItem(
+        id: "LYyUr75fs_o",
+        name: "You Belong With Me",
+        duration: None,
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/YEcmx-25aRBMaKNTvCx17QboP0KCJq2jqKdjpjLImqA60wWE2AZV_ZdQa417ZEmAkK7ipsEt1m0DEI-Z9A=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/YEcmx-25aRBMaKNTvCx17QboP0KCJq2jqKdjpjLImqA60wWE2AZV_ZdQa417ZEmAkK7ipsEt1m0DEI-Z9A=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+            name: "Taylor Swift",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album: None,
+        view_count: Some(2100000000),
+        track_type: track,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Track(TrackItem(
+        id: "gGwN25z7FrE",
+        name: "Anti-Hero",
+        duration: None,
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/omCs21jqwK4Ss_VZxPFKwQP5z0UY0vi_8gXu4XNxHKDgE-GHYHWkIw80XR1uzFgdyhM3PvVUZeZ8iAfF=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/omCs21jqwK4Ss_VZxPFKwQP5z0UY0vi_8gXu4XNxHKDgE-GHYHWkIw80XR1uzFgdyhM3PvVUZeZ8iAfF=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+            name: "Taylor Swift",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album: None,
+        view_count: Some(541000000),
+        track_type: track,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Track(TrackItem(
+        id: "sEPXrepgujY",
+        name: "Style",
+        duration: None,
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/GcrDhHXqrPm4BjS-4L1c0OHC9iz0ZxmFeRur2A6Aqo9Vm7OfFCBOSVbRzp1M1D1s_3rsvKaC7w6kku0=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/GcrDhHXqrPm4BjS-4L1c0OHC9iz0ZxmFeRur2A6Aqo9Vm7OfFCBOSVbRzp1M1D1s_3rsvKaC7w6kku0=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+            name: "Taylor Swift",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album: None,
+        view_count: Some(1300000000),
+        track_type: track,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Track(TrackItem(
+        id: "oOEhHDx6xOQ",
+        name: "Back To December (Taylor\'s Version)",
+        duration: None,
+        cover: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/PzdFvhZwBo2kxfifFF82vShEUh8xEQfvoUTRIUBvZjs3ibCmTqMQZ6ZL03tPz1iwjP4UH6xB0CAGPwqj=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/PzdFvhZwBo2kxfifFF82vShEUh8xEQfvoUTRIUBvZjs3ibCmTqMQZ6ZL03tPz1iwjP4UH6xB0CAGPwqj=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+            name: "Taylor Swift",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album: None,
+        view_count: Some(101000000),
+        track_type: track,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Playlist(MusicPlaylistItem(
+        id: "PLh7pLzn8qaqXxc4S-sYw_P2jAqgJl_UNu",
+        name: "Taylor Swift Study Playlist",
+        thumbnail: [
+          Thumbnail(
+            url: "https://yt3.ggpht.com/W8K9kHzTWhnBBVUwFp8ybP4WpUNaZL26P1-jH4T4AdDrQq-zV-x5qOsGLlhbaCBUQO3LMEkIbL4=s192",
+            width: 192,
+            height: 192,
+          ),
+          Thumbnail(
+            url: "https://yt3.ggpht.com/W8K9kHzTWhnBBVUwFp8ybP4WpUNaZL26P1-jH4T4AdDrQq-zV-x5qOsGLlhbaCBUQO3LMEkIbL4=s576",
+            width: 576,
+            height: 576,
+          ),
+          Thumbnail(
+            url: "https://yt3.ggpht.com/W8K9kHzTWhnBBVUwFp8ybP4WpUNaZL26P1-jH4T4AdDrQq-zV-x5qOsGLlhbaCBUQO3LMEkIbL4=s1200",
+            width: 1200,
+            height: 1200,
+          ),
+        ],
+        channel: Some(ChannelId(
+          id: "UC4Nx_ksbcnfAexy0YOeXWDA",
+          name: "Jorgelina Ramirez",
+        )),
+        track_count: None,
+        from_ytm: false,
+        is_podcast: false,
+      )),
+      Artist(ArtistItem(
+        id: "UCYmegxA27i3GYivu-FN-lYg",
+        name: "Piano Tribute Players",
+        avatar: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/6c7xT8CeESUklHTzG0iEkbf14-6jM46dZep_6eCeiliAxMwi1We4XXe_XhXiaTarSz5Mj338DUhPnOEDXQ=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/6c7xT8CeESUklHTzG0iEkbf14-6jM46dZep_6eCeiliAxMwi1We4XXe_XhXiaTarSz5Mj338DUhPnOEDXQ=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        subscriber_count: Some(1),
+      )),
+      Artist(ArtistItem(
+        id: "UCcFRMtkYJsQO2biUzogKp-g",
+        name: "Sweet Baby Mae",
+        avatar: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/rTzDOTEMth0I63JRgkHG-iXivVWgqN9Z-r0ziTKB40qT2XwYL9y80zwv8R6gTsGW9724jPzehcjaj52ufg=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/rTzDOTEMth0I63JRgkHG-iXivVWgqN9Z-r0ziTKB40qT2XwYL9y80zwv8R6gTsGW9724jPzehcjaj52ufg=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        subscriber_count: Some(185),
+      )),
+      Artist(ArtistItem(
+        id: "UCw-0GSqznYHfyfDBBe6a46A",
+        name: "Gracie Abrams",
+        avatar: [
+          Thumbnail(
+            url: "https://lh3.googleusercontent.com/ZK5OsaCicvq8y9dbDlfZIYW9IEVbfou_NWdTmeoQ-EYFu5EgE-mBKZmjaShYinYveVNvw0Dvs04w5eo=w60-h60-p-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://lh3.googleusercontent.com/ZK5OsaCicvq8y9dbDlfZIYW9IEVbfou_NWdTmeoQ-EYFu5EgE-mBKZmjaShYinYveVNvw0Dvs04w5eo=w120-h120-p-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+        subscriber_count: Some(103000000),
+      )),
+      Playlist(MusicPlaylistItem(
+        id: "PLXmaWI4hITKsFZ9QnKIatkCBUtJ3q7deG",
+        name: "Taylor Swift • folklore (the long pond studio sessions)",
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/mVfzb7S_KwI/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3k8tcigyW7D4rFLA0VK6NHEF9NNlg",
+            width: 400,
+            height: 225,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/mVfzb7S_KwI/sddefault.jpg?sqp=-oaymwEWCKoDEPABIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3l1twBfvFOTd-Lk0sl-8rtbggLMZA",
+            width: 426,
+            height: 240,
+          ),
+        ],
+        channel: Some(ChannelId(
+          id: "UC35imtjkWi43Wpvbv_2gkZw",
+          name: "imusic",
+        )),
+        track_count: None,
+        from_ytm: false,
+        is_podcast: false,
+      )),
+      Track(TrackItem(
+        id: "uo_CXTq6gmU",
+        name: "TAYLOR SWIFT  THE ERAS TOUR Concert ~ Best Summer Songs Full Album || Penguin",
+        duration: None,
+        cover: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/uo_CXTq6gmU/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3l396KNdVXRKRjyFKwiwcDfNP7jeg",
+            width: 400,
+            height: 225,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCRwekCSL5jAT-vLLcaf8k2g"),
+            name: "Penguin Lyrics",
+          ),
+        ],
+        artist_id: Some("UCRwekCSL5jAT-vLLcaf8k2g"),
+        album: None,
+        view_count: Some(8100000),
+        track_type: video,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Playlist(MusicPlaylistItem(
+        id: "RDCLAK5uy_lL718gGQZgQf4jkKYjVbOXHABQCFAYuj0",
+        name: "Presenting Ed Sheeran",
+        thumbnail: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/jPfSesF1ouKETA3Bd_mfIQvyhQdLFv4vbwbaQLTIfCHaftzSzqrh6adTh3d9_RKUJEj9l2kA_At3Ej5T=w60-h60-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/jPfSesF1ouKETA3Bd_mfIQvyhQdLFv4vbwbaQLTIfCHaftzSzqrh6adTh3d9_RKUJEj9l2kA_At3Ej5T=w120-h120-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/jPfSesF1ouKETA3Bd_mfIQvyhQdLFv4vbwbaQLTIfCHaftzSzqrh6adTh3d9_RKUJEj9l2kA_At3Ej5T=w226-h226-l90-rj",
+            width: 226,
+            height: 226,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/jPfSesF1ouKETA3Bd_mfIQvyhQdLFv4vbwbaQLTIfCHaftzSzqrh6adTh3d9_RKUJEj9l2kA_At3Ej5T=w544-h544-l90-rj",
+            width: 544,
+            height: 544,
+          ),
+        ],
+        channel: None,
+        track_count: Some(45),
+        from_ytm: true,
+        is_podcast: false,
+      )),
+      Playlist(MusicPlaylistItem(
+        id: "PLxdXxDPCmiu1gk8Mhvvb8b8Up3IYq48VN",
+        name: "Taylor Swift random playlist",
+        thumbnail: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/aRnpZpC-UvD2b50ziNEEB5kIoSnLeH_QKEG1DkoVQd_yyqS_xTAFqGov0B96L-ZdlzrXHFKwCWs=s192",
+            width: 192,
+            height: 192,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/aRnpZpC-UvD2b50ziNEEB5kIoSnLeH_QKEG1DkoVQd_yyqS_xTAFqGov0B96L-ZdlzrXHFKwCWs=s576",
+            width: 576,
+            height: 576,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/aRnpZpC-UvD2b50ziNEEB5kIoSnLeH_QKEG1DkoVQd_yyqS_xTAFqGov0B96L-ZdlzrXHFKwCWs=s1200",
+            width: 1200,
+            height: 1200,
+          ),
+        ],
+        channel: Some(ChannelId(
+          id: "UCaW05RDAz0Ry5RSwBl2J2Fg",
+          name: "Dayne Jumawid",
+        )),
+        track_count: None,
+        from_ytm: false,
+        is_podcast: false,
+      )),
+      Track(TrackItem(
+        id: "ko70cExuzZM",
+        name: "The Fate of Ophelia",
+        duration: None,
+        cover: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/ko70cExuzZM/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3mEOKu47w7ANm72Cvx-cwKcqskR_w",
+            width: 400,
+            height: 225,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+            name: "Taylor Swift",
+          ),
+        ],
+        artist_id: Some("UCPC0L1d253x-KuMNwa05TpA"),
+        album: None,
+        view_count: Some(415000000),
+        track_type: video,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Track(TrackItem(
+        id: "2glHZo0gx_w",
+        name: "Taylor Swift, Shakira, Bruno Mars, Justin Bieber 🏖\u{fe0f}🎧 Top Hits 2026 🔥 Spotify Trending – Summer Vibes",
+        duration: None,
+        cover: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/2glHZo0gx_w/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3lk1zghRbX4ijRMoZrDOONkQx-SAw",
+            width: 400,
+            height: 225,
+          ),
+        ],
+        artists: [
+          ArtistId(
+            id: Some("UCsUUmUhP6u_gqzGGFtFPpOA"),
+            name: "Moonlight Chill Vibes",
+          ),
+        ],
+        artist_id: Some("UCsUUmUhP6u_gqzGGFtFPpOA"),
+        album: None,
+        view_count: Some(7900),
+        track_type: video,
+        track_nr: None,
+        by_va: false,
+        unavailable: false,
+      )),
+      Playlist(MusicPlaylistItem(
+        id: "PL1Nc9dcQuS8z1oj6avXVkM0GqGZg9_6Mk",
+        name: "Die Taylor Swift Story",
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/pl_c/PL1Nc9dcQuS8z1oj6avXVkM0GqGZg9_6Mk/studio_square_thumbnail.jpg?sqp=COKkgNEG-oaymwEICDwQPCAASFqi85f_AwYI98WAswY&rs=AMzJL3nVC62cMZapgD9W46alyXxOXmhcpg",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/pl_c/PL1Nc9dcQuS8z1oj6avXVkM0GqGZg9_6Mk/studio_square_thumbnail.jpg?sqp=COKkgNEG-oaymwEICHgQeCAASFqi85f_AwYI98WAswY&rs=AMzJL3l46lAvy96qFssa6Xh3ipVgBjKwAA",
+            width: 120,
+            height: 120,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/pl_c/PL1Nc9dcQuS8z1oj6avXVkM0GqGZg9_6Mk/studio_square_thumbnail.jpg?sqp=COKkgNEG-oaymwEKCOIBEOIBIABIWqLzl_8DBgj3xYCzBg&rs=AMzJL3nWJKQykUL6rbg4AswYexiBIji5Yw",
+            width: 226,
+            height: 226,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/pl_c/PL1Nc9dcQuS8z1oj6avXVkM0GqGZg9_6Mk/studio_square_thumbnail.jpg?sqp=COKkgNEG-oaymwEKCKAEEKAEIABIWqLzl_8DBgj3xYCzBg&rs=AMzJL3lJ1a1qj2NY_FBVMPcRc6lX_JrxeQ",
+            width: 544,
+            height: 544,
+          ),
+        ],
+        channel: None,
+        track_count: None,
+        from_ytm: false,
+        is_podcast: true,
+      )),
+      Playlist(MusicPlaylistItem(
+        id: "PLkM40s4AfBz9KtVJIHlExeqvETajdLwWW",
+        name: "Mend with Mere x Taylor Swift Reaction Videos!",
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/pl_c/PLkM40s4AfBz9KtVJIHlExeqvETajdLwWW/studio_square_thumbnail.jpg?sqp=COKkgNEG-oaymwEICDwQPCAASFqi85f_AwYI5onxpQY&rs=AMzJL3lVxLHz9SmZXaVBKVL_yJH_ukf9Sg",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/pl_c/PLkM40s4AfBz9KtVJIHlExeqvETajdLwWW/studio_square_thumbnail.jpg?sqp=COKkgNEG-oaymwEICHgQeCAASFqi85f_AwYI5onxpQY&rs=AMzJL3khQTkIKo0HgBJ9lXGLeuWqGOuSvQ",
+            width: 120,
+            height: 120,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/pl_c/PLkM40s4AfBz9KtVJIHlExeqvETajdLwWW/studio_square_thumbnail.jpg?sqp=COKkgNEG-oaymwEKCOIBEOIBIABIWqLzl_8DBgjmifGlBg&rs=AMzJL3kjtHIKz8ReNzURFLVhGdTeeht4ig",
+            width: 226,
+            height: 226,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/pl_c/PLkM40s4AfBz9KtVJIHlExeqvETajdLwWW/studio_square_thumbnail.jpg?sqp=COKkgNEG-oaymwEKCKAEEKAEIABIWqLzl_8DBgjmifGlBg&rs=AMzJL3nHKxJGRrPac8LyyX_nyogrsxWyeQ",
+            width: 544,
+            height: 544,
+          ),
+        ],
+        channel: None,
+        track_count: None,
+        from_ytm: false,
+        is_podcast: true,
+      )),
+      Playlist(MusicPlaylistItem(
+        id: "PLKXeAFgIkqY_dNNWZVsdlXyVxbeErJROg",
+        name: "13: A Taylor Swift Fan Podcast",
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/podcasts_artwork/PLKXeAFgIkqY_dNNWZVsdlXyVxbeErJROg/rss_feed_ingested.jpg?sqp=COKkgNEG-oaymwEICDwQPCAASFo&rs=AMzJL3kc8M2AJIUFAHKl0HJxIge3-OTP8A",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/podcasts_artwork/PLKXeAFgIkqY_dNNWZVsdlXyVxbeErJROg/rss_feed_ingested.jpg?sqp=COKkgNEG-oaymwEICHgQeCAASFo&rs=AMzJL3m-4F49HfVIhBVj_rX4o9HqmdaCzw",
+            width: 120,
+            height: 120,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/podcasts_artwork/PLKXeAFgIkqY_dNNWZVsdlXyVxbeErJROg/rss_feed_ingested.jpg?sqp=COKkgNEG-oaymwEKCOIBEOIBIABIWg&rs=AMzJL3nRT636cpspamEYXtKmvZh_lGqbmw",
+            width: 226,
+            height: 226,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/podcasts_artwork/PLKXeAFgIkqY_dNNWZVsdlXyVxbeErJROg/rss_feed_ingested.jpg?sqp=COKkgNEG-oaymwEKCKAEEKAEIABIWg&rs=AMzJL3n6BSBouho3uZwzayb1V8UafYd_MA",
+            width: 544,
+            height: 544,
+          ),
+        ],
+        channel: None,
+        track_count: None,
+        from_ytm: false,
+        is_podcast: true,
+      )),
+      User(UserItem(
+        id: "UC84Q02DHvuBzaB1a1TCF9OQ",
+        name: "Official Album Instrumentals",
+        handle: Some("@officialalbuminstrumentals9760"),
+        avatar: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/LAQXnLOzsXC7-hJtbREHUM53A8pcgIe0go592Ikw9mmh6AQNiGoxN1TXH1YV-sA0ySFEiyjzS6Q=w60-c-h60-k-c0x00ffffff-no-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/LAQXnLOzsXC7-hJtbREHUM53A8pcgIe0go592Ikw9mmh6AQNiGoxN1TXH1YV-sA0ySFEiyjzS6Q=w120-c-h120-k-c0x00ffffff-no-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+      )),
+      User(UserItem(
+        id: "UCz6aKkENqq23rL3RyCH_QOw",
+        name: "Timeless_Swiftie",
+        handle: Some("@Timeless_Swiftie1989"),
+        avatar: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/D_VDSnN7WfsH08g1LwpzpXlXBoO6PpX-DLVP8Joob0NfHNyr0fBJYLFbV8u3IdhXdFJUr0BOAAM=w60-c-h60-k-c0x00ffffff-no-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/D_VDSnN7WfsH08g1LwpzpXlXBoO6PpX-DLVP8Joob0NfHNyr0fBJYLFbV8u3IdhXdFJUr0BOAAM=w120-c-h120-k-c0x00ffffff-no-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+      )),
+      User(UserItem(
+        id: "UCvJwHWeD6SJ8zXXVsXIbVEw",
+        name: "Taylor swift fan ",
+        handle: Some("@realTaylorswift13fan"),
+        avatar: [
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/SHeka46S_UVKpsE6iXN0zt_7nRltUEq-NLf9gTw24cqcn4ngyOa0yzrFmj59tiZiY79y_bPV=w60-c-h60-k-c0x00ffffff-no-l90-rj",
+            width: 60,
+            height: 60,
+          ),
+          Thumbnail(
+            url: "https://yt3.googleusercontent.com/SHeka46S_UVKpsE6iXN0zt_7nRltUEq-NLf9gTw24cqcn4ngyOa0yzrFmj59tiZiY79y_bPV=w120-c-h120-k-c0x00ffffff-no-l90-rj",
+            width: 120,
+            height: 120,
+          ),
+        ],
+      )),
+    ],
+    ctoken: None,
+    endpoint: music_search,
+  ),
+  corrected_query: None,
+)
