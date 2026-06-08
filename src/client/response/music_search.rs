@@ -44,6 +44,7 @@ pub(crate) enum ItemSection {
     None,
 }
 
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum ItemSectionRendererItem {

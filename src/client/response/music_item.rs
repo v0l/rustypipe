@@ -1,3 +1,5 @@
+#![allow(clippy::large_enum_variant)]
+
 use double_ended_peekable::DoubleEndedPeekableExt;
 use serde::Deserialize;
 use serde_with::{rust::deserialize_ignore_any, serde_as, DefaultOnError, VecSkipError};
@@ -565,11 +567,10 @@ impl MusicListMapper {
         let mut etype = None;
         self.warnings.append(&mut res.warnings);
         res.c.into_iter().for_each(|item| {
-            if let Some(et) = self.add_response_item(item) {
-                if etype.is_none() {
+            if let Some(et) = self.add_response_item(item)
+                && etype.is_none() {
                     etype = Some(et);
                 }
-            }
         });
         etype
     }
@@ -782,8 +783,8 @@ impl MusicListMapper {
                 // This is used for extracting artist pages.
                 // On some albums, the artist name of the tracks is not given but different
                 // from the album artist. In this case dont copy the album artist.
-                if let Some((fb_artists, _)) = &self.artists {
-                    if artists.is_empty()
+                if let Some((fb_artists, _)) = &self.artists
+                    && artists.is_empty()
                         && (self.artist_page
                             || artist_id.is_none()
                             || fb_artists.iter().any(|fb_id| {
@@ -796,7 +797,6 @@ impl MusicListMapper {
                     {
                         artists.clone_from(fb_artists);
                     }
-                }
 
                 let track_nr = item.index.and_then(|txt| util::parse_numeric(&txt).ok());
 
@@ -867,11 +867,10 @@ impl MusicListMapper {
 
                         // Album artist links may be invisible on the search page, so
                         // fall back to menu data
-                        if let Some(a1) = artists.first_mut() {
-                            if a1.id.is_none() {
+                        if let Some(a1) = artists.first_mut()
+                            && a1.id.is_none() {
                                 a1.id.clone_from(&artist_id);
                             }
-                        }
 
                         let year =
                             subtitle_p3.and_then(|st| util::parse_numeric(st.first_str()).ok());
@@ -1069,7 +1068,7 @@ impl MusicListMapper {
                     let from_ytm = subtitle_p2
                         .as_ref()
                         .and_then(|p| p.0.first())
-                        .map_or(true, util::is_ytm);
+                        .is_none_or(util::is_ytm);
                     let channel = subtitle_p2
                         .and_then(|p| p.0.into_iter().find_map(|c| ChannelId::try_from(c).ok()));
 
@@ -1205,7 +1204,7 @@ impl MusicListMapper {
                     let from_ytm = subtitle_p2
                         .as_ref()
                         .and_then(|p| p.0.first())
-                        .map_or(true, util::is_ytm);
+                        .is_none_or(util::is_ytm);
                     let channel = subtitle_p2
                         .and_then(|p| p.0.into_iter().find_map(|c| ChannelId::try_from(c).ok()));
                     let track_count =
