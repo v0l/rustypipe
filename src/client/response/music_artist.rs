@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use serde_with::{serde_as, DefaultOnError};
 
-use crate::serializer::text::Text;
+use crate::serializer::text::{Text, TextComponents};
 
 use super::{
     music_item::{
@@ -37,8 +37,7 @@ pub(crate) struct MusicHeaderRenderer {
     #[serde(default)]
     #[serde_as(as = "DefaultOnError")]
     pub subscription_button: Option<SubscriptionButton>,
-    #[serde_as(as = "Option<Text>")]
-    pub description: Option<String>,
+    pub description: Option<TextComponents>,
     #[serde(default)]
     pub thumbnail: MusicThumbnailRenderer,
     #[serde(default)]

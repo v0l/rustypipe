@@ -32,7 +32,12 @@ MusicArtist(
       height: 1200,
     ),
   ],
-  description: Some("ImagineDragons.lnk.to/Mercury"),
+  description: Some(RichText([
+    Web(
+      text: "https://imaginedragons.lnk.to/EyesClosed",
+      url: "https://imaginedragons.lnk.to/EyesClosed",
+    ),
+  ])),
   wikipedia_url: None,
   subscriber_count: Some(30400000),
   tracks: [

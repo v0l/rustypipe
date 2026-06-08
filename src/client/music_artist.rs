@@ -11,11 +11,11 @@ use crate::{
     },
     error::{Error, ExtractionError},
     model::{
-        paginator::Paginator, traits::FromYtItem, AlbumItem, AlbumType, ArtistId, MusicArtist,
-        MusicItem,
+        paginator::Paginator, richtext::RichText, traits::FromYtItem, AlbumItem, AlbumType,
+        ArtistId, MusicArtist, MusicItem,
     },
     param::{AlbumFilter, AlbumOrder},
-    serializer::MapResult,
+    serializer::{text::TextComponent, MapResult},
     util::{self, ProtoBuilder},
 };
 
@@ -287,17 +287,11 @@ fn map_artist_page(
     let mut mapped = mapper.group_items();
 
     static WIKIPEDIA_REGEX: Lazy<Regex> =
-        Lazy::new(|| Regex::new(r"\(?https://[a-z\d-]+\.wikipedia.org/wiki/[^\s]+").unwrap());
-    let wikipedia_url = header.description.as_deref().and_then(|h| {
-        WIKIPEDIA_REGEX.captures(h).and_then(|c| c.get(0)).map(|m| {
-            let m = m.as_str();
-            match m.strip_prefix('(') {
-                Some(m) => match m.strip_suffix(')') {
-                    Some(m) => m.to_owned(),
-                    None => m.to_owned(),
-                },
-                None => m.to_owned(),
-            }
+        Lazy::new(|| Regex::new(r"^https://[a-z\d-]+\.wikipedia.org/wiki/").unwrap());
+    let wikipedia_url = header.description.as_ref().and_then(|d| {
+        d.0.iter().find_map(|c| match c {
+            TextComponent::Web { url, .. } if WIKIPEDIA_REGEX.is_match(url) => Some(url.to_owned()),
+            _ => None,
         })
     });
 
@@ -316,7 +310,7 @@ fn map_artist_page(
                 id: ctx.id.to_owned(),
                 name: header.title,
                 header_image: header.thumbnail.into(),
-                description: header.description,
+                description: header.description.map(RichText::from),
                 wikipedia_url,
                 subscriber_count: header.subscription_button.and_then(|btn| {
                     util::parse_large_numstr_or_warn(

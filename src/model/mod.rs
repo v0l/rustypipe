@@ -1255,7 +1255,7 @@ pub struct MusicArtist {
     /// Artist header image
     pub header_image: Vec<Thumbnail>,
     /// Artist description
-    pub description: Option<String>,
+    pub description: Option<RichText>,
     /// URL of the artist's wikipedia page
     pub wikipedia_url: Option<String>,
     /// Artist subscriber count

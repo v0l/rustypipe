@@ -17534,7 +17534,14 @@
                       "description": {
                         "runs": [
                           {
-                            "text": "ImagineDragons.lnk.to/Mercury"
+                            "text": "https://imaginedragons.lnk.to/EyesClosed",
+                            "navigationEndpoint": {
+                              "clickTrackingParams": "CAEQ-NwCIhMI-fvpuN_plAMVnz3xBR3zewZHygEEX-oYwg==",
+                              "urlEndpoint": {
+                                "url": "https://imaginedragons.lnk.to/EyesClosed",
+                                "target": "TARGET_NEW_WINDOW"
+                              }
+                            }
                           }
                         ]
                       },
@@ -17597,7 +17604,14 @@
       "description": {
         "runs": [
           {
-            "text": "ImagineDragons.lnk.to/Mercury"
+            "text": "https://imaginedragons.lnk.to/EyesClosed",
+            "navigationEndpoint": {
+              "clickTrackingParams": "CAEQ-NwCIhMI-fvpuN_plAMVnz3xBR3zewZHygEEX-oYwg==",
+              "urlEndpoint": {
+                "url": "https://imaginedragons.lnk.to/EyesClosed",
+                "target": "TARGET_NEW_WINDOW"
+              }
+            }
           }
         ]
       },
