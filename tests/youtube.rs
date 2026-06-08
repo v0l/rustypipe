@@ -2180,7 +2180,7 @@ async fn music_search_playlists_community(rp: RustyPipe) {
 
     assert_eq!(
         playlist.name,
-        "Miku my beloved (Jaiden Animation Miku Playlist)"
+        "Miku my beloved (Jaiden Animations Miku Playlist)"
     );
     assert!(!playlist.thumbnail.is_empty(), "got no thumbnail");
 
