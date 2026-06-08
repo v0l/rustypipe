@@ -17,7 +17,7 @@ use time::{Date, Duration, Month, OffsetDateTime, UtcOffset};
 
 use crate::{
     param::Language,
-    util::{self, dictionary, SplitTokens},
+    util::{self, dictionary, SplitNumbers, SplitTokens},
 };
 
 /// Parsed TimeAgo string, contains amount and time unit.
@@ -221,7 +221,7 @@ pub fn parse_timeago(lang: Language, textual_date: &str) -> Option<TimeAgo> {
     let entry = dictionary::entry(lang);
     let filtered_str = filter_datestr(textual_date);
 
-    let qu: u8 = util::parse_numeric_prod(textual_date).unwrap_or(1);
+    let qu = SplitNumbers::<u8>::from(textual_date).product();
 
     // French uses 'a' as a short form of years.
     // Since 'a' is also a word in French, it cannot be parsed as a token.
@@ -272,9 +272,10 @@ pub fn parse_textual_date(
     let by_char = util::lang_by_char(lang);
     let filtered_str = filter_datestr(textual_date);
 
-    let nums = util::parse_numeric_vec::<u16>(textual_date);
+    let nums = SplitNumbers::<u16>::from(textual_date).collect::<Vec<_>>();
 
     if nums.is_empty() {
+        // Timeago string without digits (e.g. Yesterday)
         entry
             .timeago_nd_tokens
             .get(&filtered_str)
@@ -284,12 +285,14 @@ pub fn parse_textual_date(
             .map(ParsedDate::Relative)
     } else {
         if nums.len() == 1 && nums[0] < 2000 {
+            // Timeago string with digits (e.g. 2 days ago)
             if let Some(timeago) = TaTokenParser::new(&entry, by_char, false, &filtered_str).next()
             {
                 return Some(ParsedDate::Relative(timeago * nums[0] as u8));
             }
         }
 
+        // Absulute date (e.g. Jul 2, 2014)
         let mut y: Option<u16> = None;
         let mut m = parse_textual_month(lang, &filtered_str).map(u16::from);
         let mut d: Option<u16> = None;
@@ -309,7 +312,8 @@ pub fn parse_textual_date(
                 return None;
             }
         }
-        if m.is_none() && d.is_some() {
+        // Vietnamese dates omit the day number if it is 1
+        if lang == Language::Vi && m.is_none() && d.is_some() && y.is_some() {
             m = d;
             d = None;
         }
@@ -912,6 +916,7 @@ mod tests {
     )]
     #[case(Language::Ja, "2023年7月", Some(ParsedDate::Absolute(date!(2023-07-01))))]
     #[case(Language::De, "Juli 2023", Some(ParsedDate::Absolute(date!(2023-07-01))))]
+    #[case(Language::Iw, "עודכן לפני יומיים (2)", Some(ParsedDate::Relative(TimeAgo { n: 2, unit: TimeUnit::Day })))]
     fn t_parse_date(
         #[case] lang: Language,
         #[case] textual_date: &str,
@@ -960,9 +965,17 @@ mod tests {
                 "lang: {lang}"
             );
             assert_eq!(
-                parse_textual_date(*lang, UtcOffset::UTC, samples.get("Ago").unwrap()),
+                parse_textual_date(*lang, UtcOffset::UTC, samples.get("Ago2").unwrap()),
                 Some(ParsedDate::Relative(TimeAgo {
-                    n: 5,
+                    n: 2,
+                    unit: TimeUnit::Day
+                })),
+                "lang: {lang}"
+            );
+            assert_eq!(
+                parse_textual_date(*lang, UtcOffset::UTC, samples.get("AgoN").unwrap()),
+                Some(ParsedDate::Relative(TimeAgo {
+                    n: 6,
                     unit: TimeUnit::Day
                 })),
                 "lang: {lang}"

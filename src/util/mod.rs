@@ -11,6 +11,7 @@ pub use visitor_data::VisitorDataCache;
 
 use std::{
     collections::BTreeMap,
+    marker::PhantomData,
     str::{FromStr, SplitWhitespace},
 };
 
@@ -118,66 +119,70 @@ where
     buf.parse()
 }
 
-/// Parse a string after removing all non-numeric characters.
+/// Parse all numbers occurring in a string
 ///
-/// If the string contains multiple numbers, it returns the product of them.
-pub fn parse_numeric_prod<F>(string: &str) -> Option<F>
-where
-    F: FromStr + Copy + std::ops::Mul<Output = F>,
-{
-    let mut n = None;
-    let mut buf = String::new();
-
-    for c in string.chars() {
-        if c.is_ascii_digit() {
-            buf.push(c);
-        } else if !buf.is_empty() {
-            if let Ok(x) = buf.parse::<F>() {
-                n = n.map(|n| n * x).or(Some(x));
-            }
-            buf.clear();
-        }
-    }
-    if !buf.is_empty() {
-        if let Ok(x) = buf.parse::<F>() {
-            n = n.map(|n| n * x).or(Some(x));
-        }
-    }
-    n
+/// Ignores numbers in parentheses.
+pub struct SplitNumbers<'a, F: FromStr> {
+    chars: std::str::Chars<'a>,
+    ntype: PhantomData<F>,
+    paren_level: usize,
+    buf: String,
 }
 
-/// Parse all numbers occurring in a string and return them as a vec
-pub fn parse_numeric_vec<F>(string: &str) -> Vec<F>
+impl<'a, F> From<&'a str> for SplitNumbers<'a, F>
 where
     F: FromStr,
 {
-    let mut numbers = vec![];
+    fn from(value: &'a str) -> Self {
+        Self {
+            chars: value.chars(),
+            ntype: PhantomData,
+            paren_level: 0,
+            buf: String::new(),
+        }
+    }
+}
 
-    let mut buf = String::new();
-    for c in string.chars() {
-        if c.is_ascii_digit() {
-            buf.push(c);
-        } else if !buf.is_empty() {
-            if let Ok(n) = buf.parse::<F>() {
-                numbers.push(n);
+impl<'a, F> Iterator for SplitNumbers<'a, F>
+where
+    F: FromStr,
+{
+    type Item = F;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        for c in self.chars.by_ref() {
+            if c.is_ascii_digit() {
+                if self.paren_level == 0 {
+                    self.buf.push(c);
+                }
+            } else if c == '(' {
+                self.paren_level += 1;
+            } else if c == ')' {
+                if self.paren_level > 0 {
+                    self.paren_level -= 1;
+                }
+            } else if !self.buf.is_empty() {
+                let n = self.buf.parse::<F>().ok();
+                self.buf.clear();
+                return n;
             }
-            buf.clear();
         }
-    }
-    if !buf.is_empty() {
-        if let Ok(n) = buf.parse::<F>() {
-            numbers.push(n);
-        }
-    }
 
-    numbers
+        if !self.buf.is_empty() {
+            let n = self.buf.parse::<F>().ok();
+            self.buf.clear();
+            n
+        } else {
+            None
+        }
+    }
 }
 
 /// Parse textual video length (e.g. `0:49`, `2:02` or `1:48:18`)
 /// and return the duration in seconds.
 pub fn parse_video_length(text: &str) -> Option<u32> {
     static VIDEO_LENGTH_REGEX: Lazy<Regex> =
-        Lazy::new(|| Regex::new(r"(?:(\d+)[:.])?(\d{1,2})[:.](\d{2})").unwrap());
+        Lazy::new(|| Regex::new(r"\b(?:(\d+)[:.])?(\d{1,2})[:.](\d{2})\b").unwrap());
     VIDEO_LENGTH_REGEX.captures(text).map(|cap| {
         let hrs = cap
             .get(1)
@@ -640,11 +645,13 @@ pub(crate) mod tests {
     }
 
     #[rstest]
-    #[case("15.03.2022", vec![15, 3, 2022])]
-    #[case("4 Hello World 2", vec![4, 2])]
-    #[case("最后更新时间：2020年1月3日", vec![2020, 1, 3])]
-    fn t_parse_numeric_vec(#[case] string: &str, #[case] expect: Vec<u32>) {
-        let n = parse_numeric_vec::<u32>(string);
+    #[case("15.03.2022", &[15, 3, 2022])]
+    #[case("4 Hello World 2", &[4, 2])]
+    #[case("hello 1 for 2 not (5) bye 3", &[1,2,3])]
+    #[case("最后更新时间：2020年1月3日", &[2020, 1, 3])]
+    #[case("עודכן לפני יומיים (2)", &[])]
+    fn t_parse_numeric_vec(#[case] string: &str, #[case] expect: &[u32]) {
+        let n = SplitNumbers::<u32>::from(string).collect::<Vec<_>>();
         assert_eq!(n, expect);
     }
 

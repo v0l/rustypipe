@@ -22,7 +22,8 @@ type CollectedDates = BTreeMap<Language, BTreeMap<DateCase, String>>;
 enum DateCase {
     Today,
     Yesterday,
-    Ago,
+    Ago2,
+    AgoN,
     Jan,
     Feb,
     Mar,
@@ -61,14 +62,16 @@ enum DateCase {
 ///
 /// Because the relative dates change with time, the first three playlists
 /// have to checked and eventually changed before running the program.
+/// To find matching playlists, search for music on YouTube and filter for playlists
 pub async fn collect_dates(concurrency: usize) {
     let json_path = path!(*DICT_DIR / "playlist_samples.json");
 
     // These are the sample playlists
     let cases = [
         (DateCase::Today, "PL3oW2tjiIxvQ98ZTLhBh5soCbE1mC3uAT"),
-        (DateCase::Yesterday, "PLGBuKfnErZlCkRRgt06em8nbXvcV5Sae7"),
-        (DateCase::Ago, "PLAQ7nLSEnhWTEihjeM1I-ToPDJEKfZHZu"),
+        (DateCase::Yesterday, "PLDIoUOhQQPlXzhp-83rECoLaV6BwFtNC4"),
+        (DateCase::Ago2, "PLplXQ2cg9B_qrCVd1J_iId5SvP8Kf_BfS"),
+        (DateCase::AgoN, "PLeIL8_T2qvIRtvk6gryaK4Uh-E8Z_YYYR"),
         (DateCase::Jan, "PL1J-6JOckZtFjcni6Xj1pLYglJp6JCpKD"),
         (DateCase::Feb, "PL1J-6JOckZtETrbzwZE7mRIIK6BzWNLAs"),
         (DateCase::Mar, "PL1J-6JOckZtG3AVdvBXhMO64mB2k3BtKi"),
@@ -193,7 +196,7 @@ pub fn write_samples_to_dict() {
 
                 parse(datestr_table.get(&DateCase::Today).unwrap(), 1);
                 parse(datestr_table.get(&DateCase::Yesterday).unwrap(), 2);
-                parse(datestr_table.get(&DateCase::Ago).unwrap(), 0);
+                parse(datestr_table.get(&DateCase::AgoN).unwrap(), 0);
                 parse(datestr_table.get(&DateCase::Jan).unwrap(), 0);
             }
 
