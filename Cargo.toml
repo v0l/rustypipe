@@ -29,7 +29,7 @@ once_cell = "1.12.0"
 regex = "1.6.0"
 thiserror = "2.0.0"
 url = "2.2.0"
-reqwest = { version = "0.12.0", default-features = false }
+reqwest = { version = "0.13.0", default-features = false }
 tokio = "1.20.4"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0.82"
@@ -38,8 +38,8 @@ serde_with = { version = "3.0.0", default-features = false, features = [
     "macros",
 ] }
 serde_plain = "1.0.0"
-sha1 = "0.10.0"
-rand = "0.9.0"
+sha1 = "0.11.0"
+rand = "0.10.0"
 time = { version = "0.3.37", features = [
     "macros",
     "serde-human-readable",
@@ -47,18 +47,18 @@ time = { version = "0.3.37", features = [
     "local-offset",
 ] }
 futures-util = "0.3.31"
-phf = "0.11.0"
-phf_codegen = "0.11.0"
+phf = "0.13.0"
+phf_codegen = "0.13.0"
 data-encoding = "2.0.0"
 urlencoding = "2.1.0"
-quick-xml = { version = "0.37.0", features = ["serialize"] }
+quick-xml = { version = "0.40.0", features = ["serialize"] }
 tracing = { version = "0.1.0", features = ["log"] }
 log = "0.4.0"
 localzone = "0.3.1"
 double-ended-peekable = "0.1.0"
 
 # CLI
-indicatif = "0.17.0"
+indicatif = "0.18.0"
 anyhow = "1.0"
 clap = { version = "4.0.0", features = ["derive"] }
 tracing-subscriber = { version = "0.3.17", features = ["env-filter"] }
@@ -67,7 +67,7 @@ dirs = "6.0.0"
 filenamify = "0.1.0"
 
 # Testing
-rstest = "0.25.0"
+rstest = "0.26.0"
 tokio-test = "0.4.2"
 insta = { version = "1.17.1", features = ["ron", "redactions"] }
 path_macro = "1.0.0"
@@ -89,11 +89,12 @@ userdata = []
 
 # Reqwest TLS options
 default-tls = ["reqwest/default-tls"]
+rustls = ["reqwest/rustls"]
+rustls-no-provider = ["reqwest/rustls-no-provider"]
 native-tls = ["reqwest/native-tls"]
-native-tls-alpn = ["reqwest/native-tls-alpn"]
+native-tls-no-alpn = ["reqwest/native-tls-no-alpn"]
 native-tls-vendored = ["reqwest/native-tls-vendored"]
-rustls-tls-webpki-roots = ["reqwest/rustls-tls-webpki-roots"]
-rustls-tls-native-roots = ["reqwest/rustls-tls-native-roots"]
+native-tls-vendored-no-alpn = ["reqwest/native-tls-vendored-no-alpn"]
 
 [dependencies]
 rquickjs.workspace = true

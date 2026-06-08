@@ -17,7 +17,7 @@ use std::{
 
 use futures_util::stream::{self, StreamExt, TryStreamExt};
 use once_cell::sync::Lazy;
-use rand::Rng;
+use rand::RngExt;
 use regex::Regex;
 use reqwest::{Client, StatusCode, Url, header};
 use rustypipe::{

@@ -115,16 +115,16 @@ pub(crate) fn entry(lang: Language) -> Entry {
             match unit {
                 Some(unit) => ta_tokens.entry(
                     txt,
-                    &format!("TaToken {{ n: {n}, unit: Some(TimeUnit::{unit:?}) }}"),
+                    format!("TaToken {{ n: {n}, unit: Some(TimeUnit::{unit:?}) }}"),
                 ),
-                None => ta_tokens.entry(txt, &format!("TaToken {{ n: {n}, unit: None }}")),
+                None => ta_tokens.entry(txt, format!("TaToken {{ n: {n}, unit: None }}")),
             };
         });
 
         // Months
         let mut months = phf_codegen::Map::<&str>::new();
         entry.months.iter().for_each(|(txt, n_mon)| {
-            months.entry(txt, &n_mon.to_string());
+            months.entry(txt, n_mon.to_string());
         });
 
         // Timeago(ND) tokens
@@ -134,28 +134,28 @@ pub(crate) fn entry(lang: Language) -> Entry {
             match unit {
                 Some(unit) => ta_nd_tokens.entry(
                     txt,
-                    &format!("TaToken {{ n: {n}, unit: Some(TimeUnit::{unit:?}) }}"),
+                    format!("TaToken {{ n: {n}, unit: Some(TimeUnit::{unit:?}) }}"),
                 ),
-                None => ta_nd_tokens.entry(txt, &format!("TaToken {{ n: {n}, unit: None }}")),
+                None => ta_nd_tokens.entry(txt, format!("TaToken {{ n: {n}, unit: None }}")),
             };
         });
 
         // Number tokens
         let mut number_tokens = phf_codegen::Map::<&str>::new();
         entry.number_tokens.iter().for_each(|(txt, mag)| {
-            number_tokens.entry(txt, &mag.to_string());
+            number_tokens.entry(txt, mag.to_string());
         });
 
         // Number nd tokens
         let mut number_nd_tokens = phf_codegen::Map::<&str>::new();
         entry.number_nd_tokens.iter().for_each(|(txt, mag)| {
-            number_nd_tokens.entry(txt, &mag.to_string());
+            number_nd_tokens.entry(txt, mag.to_string());
         });
 
         // Album types
         let mut album_types = phf_codegen::Map::<&str>::new();
         entry.album_types.iter().for_each(|(txt, album_type)| {
-            album_types.entry(txt, &format!("AlbumType::{album_type:?}"));
+            album_types.entry(txt, format!("AlbumType::{album_type:?}"));
         });
 
         let code_ta_tokens = &ta_tokens

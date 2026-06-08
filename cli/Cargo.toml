@@ -15,30 +15,33 @@ default = ["native-tls"]
 timezone = ["dep:time", "dep:time-tz"]
 
 # Reqwest TLS options
-native-tls = [
-    "reqwest/native-tls",
-    "rustypipe/native-tls",
-    "rustypipe-downloader/native-tls",
+default-tls = [
+    "reqwest/default-tls",
+    "rustypipe/default-tls",
+    "rustypipe-downloader/default-tls",
 ]
-native-tls-alpn = [
-    "reqwest/native-tls-alpn",
-    "rustypipe/native-tls-alpn",
-    "rustypipe-downloader/native-tls-alpn",
+rustls = ["reqwest/rustls", "rustypipe/rustls", "rustypipe-downloader/rustls"]
+rustls-no-provider = [
+    "reqwest/rustls-no-provider",
+    "rustypipe/rustls-no-provider",
+    "rustypipe-downloader/rustls-no-provider",
+
+]
+native-tls = ["reqwest/native-tls", "rustypipe/native-tls"]
+native-tls-no-alpn = [
+    "reqwest/native-tls-no-alpn",
+    "rustypipe/native-tls-no-alpn",
+    "rustypipe-downloader/native-tls-no-alpn",
 ]
 native-tls-vendored = [
     "reqwest/native-tls-vendored",
     "rustypipe/native-tls-vendored",
     "rustypipe-downloader/native-tls-vendored",
 ]
-rustls-tls-webpki-roots = [
-    "reqwest/rustls-tls-webpki-roots",
-    "rustypipe/rustls-tls-webpki-roots",
-    "rustypipe-downloader/rustls-tls-webpki-roots",
-]
-rustls-tls-native-roots = [
-    "reqwest/rustls-tls-native-roots",
-    "rustypipe/rustls-tls-native-roots",
-    "rustypipe-downloader/rustls-tls-native-roots",
+native-tls-vendored-no-alpn = [
+    "reqwest/native-tls-vendored-no-alpn",
+    "rustypipe/native-tls-vendored-no-alpn",
+    "rustypipe-downloader/native-tls-vendored-no-alpn",
 ]
 
 [dependencies]
@@ -61,7 +64,7 @@ tracing-subscriber.workspace = true
 serde_yaml.workspace = true
 dirs.workspace = true
 
-anstream = "0.6.15"
+anstream = "1.0.0"
 owo-colors = "4.0.0"
 const_format = "0.2.33"
 

@@ -15,19 +15,23 @@ default = ["default-tls"]
 
 # Reqwest TLS options
 default-tls = ["reqwest/default-tls", "rustypipe/default-tls"]
+rustls = ["reqwest/rustls", "rustypipe/rustls"]
+rustls-no-provider = [
+    "reqwest/rustls-no-provider",
+    "rustypipe/rustls-no-provider",
+]
 native-tls = ["reqwest/native-tls", "rustypipe/native-tls"]
-native-tls-alpn = ["reqwest/native-tls-alpn", "rustypipe/native-tls-alpn"]
+native-tls-no-alpn = [
+    "reqwest/native-tls-no-alpn",
+    "rustypipe/native-tls-no-alpn",
+]
 native-tls-vendored = [
     "reqwest/native-tls-vendored",
     "rustypipe/native-tls-vendored",
 ]
-rustls-tls-webpki-roots = [
-    "reqwest/rustls-tls-webpki-roots",
-    "rustypipe/rustls-tls-webpki-roots",
-]
-rustls-tls-native-roots = [
-    "reqwest/rustls-tls-native-roots",
-    "rustypipe/rustls-tls-native-roots",
+native-tls-vendored-no-alpn = [
+    "reqwest/native-tls-vendored-no-alpn",
+    "rustypipe/native-tls-vendored-no-alpn",
 ]
 
 audiotag = ["dep:lofty", "dep:image", "dep:smartcrop2"]
@@ -45,7 +49,7 @@ indicatif = { workspace = true, optional = true }
 filenamify.workspace = true
 tracing.workspace = true
 time.workspace = true
-lofty = { version = "0.22.0", optional = true }
+lofty = { version = "0.24.0", optional = true }
 image = { version = "0.25.0", optional = true, default-features = false, features = [
     "rayon",
     "jpeg",

@@ -16,7 +16,7 @@ use std::{
 };
 
 use once_cell::sync::Lazy;
-use rand::Rng;
+use rand::RngExt;
 use regex::Regex;
 use url::Url;
 
