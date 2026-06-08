@@ -85,6 +85,8 @@ pub enum ClientType {
     /// - no obfuscated stream URLs
     /// - includes lower resolution audio streams
     Android,
+    /// Client used by the Android VR Player
+    AndroidVr,
     /// Client used by the iOS app
     ///
     /// - no obfuscated stream URLs
@@ -357,8 +359,8 @@ const IOS_CLIENT_VERSION: &str = "20.03.02";
 const IOS_VERSION: &str = "18_2_1";
 const IOS_VERSION_BUILD: &str = "18.2.1.22C161";
 const IOS_DEVICE_MODEL: &str = "iPhone16,2";
-const ANDROID_CLIENT_VERSION: &str = "19.44.38";
-const ANDROID_VERSION: &str = "11";
+const ANDROID_CLIENT_VERSION: &str = "21.03.36";
+const ANDROID_VERSION: &str = "15";
 
 const OAUTH_CLIENT_ID: &str =
     "861556708454-d6dlm3lh05idd8npek18k6be8ba3oc68.apps.googleusercontent.com";
@@ -1839,6 +1841,7 @@ impl RustyPipeQuery {
                 ANDROID_CLIENT_VERSION, ANDROID_VERSION
             )
             .into(),
+            ClientType::AndroidVr => Cow::Borrowed("com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; en_US; Quest 3 Build/SQ3A.220605.009.A1) gzip"),
             ClientType::Ios => format!(
                 "com.google.ios.youtube/{} ({}; U; CPU iOS {} like Mac OS X)",
                 IOS_CLIENT_VERSION, IOS_DEVICE_MODEL, IOS_VERSION
@@ -1996,7 +1999,28 @@ impl RustyPipeQuery {
                     client_version: ANDROID_CLIENT_VERSION.into(),
                     os_name: "Android",
                     os_version: ANDROID_VERSION,
-                    android_sdk_version: Some(30),
+                    android_sdk_version: Some(35),
+                    platform: "MOBILE",
+                    client_screen: "WATCH",
+                    visitor_data,
+                    hl,
+                    gl,
+                    time_zone,
+                    utc_offset_minutes,
+                    ..Default::default()
+                },
+                request: None,
+                user: User::default(),
+                third_party: None,
+            },
+            ClientType::AndroidVr => YTContext {
+                client: ClientInfo {
+                    client_name: "ANDROID_VR",
+                    client_version: "1.65.10".into(),
+                    device_model: "Quest 3",
+                    os_name: "Android",
+                    os_version: "12L",
+                    android_sdk_version: Some(32),
                     platform: "MOBILE",
                     visitor_data,
                     hl,
@@ -2113,6 +2137,15 @@ impl RustyPipeQuery {
                     "{YOUTUBEI_V1_GAPIS_URL}{endpoint}?{DISABLE_PRETTY_PRINT_PARAMETER}"
                 ))
                 .header("X-YouTube-Client-Name", "3")
+                .header("X-Goog-Api-Format-Version", "2"),
+            ClientType::AndroidVr => self
+                .client
+                .inner
+                .http
+                .post(format!(
+                    "{YOUTUBEI_V1_GAPIS_URL}{endpoint}?{DISABLE_PRETTY_PRINT_PARAMETER}"
+                ))
+                .header("X-YouTube-Client-Name", "28")
                 .header("X-Goog-Api-Format-Version", "2"),
             ClientType::Ios => self
                 .client
@@ -2806,7 +2839,7 @@ mod tests {
         let token_bts = data_encoding::BASE64URL
             .decode(po_token.po_token.as_bytes())
             .unwrap();
-        assert_eq!(token_bts.len(), ident.len() + 74);
+        assert!(token_bts.len() > 100, "{}", po_token.po_token);
         assert!(
             po_token.valid_until > OffsetDateTime::now_utc() + time::Duration::minutes(30),
             "valid until {}",

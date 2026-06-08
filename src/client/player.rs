@@ -300,7 +300,8 @@ impl MapResponse<VideoPlayer> for response::Player {
         // Check playability status
         let is_live = match self.playability_status {
             response::player::PlayabilityStatus::Ok { live_streamability } => {
-                live_streamability.is_some()
+                let ls = live_streamability.live_streamability_renderer;
+                ls.broadcast_id.is_some() && !ls.display_endscreen
             }
             response::player::PlayabilityStatus::Unplayable {
                 reason,

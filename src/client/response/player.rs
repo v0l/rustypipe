@@ -30,7 +30,10 @@ pub(crate) struct Player {
 #[serde(tag = "status", rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum PlayabilityStatus {
     #[serde(rename_all = "camelCase")]
-    Ok { live_streamability: Option<Empty> },
+    Ok {
+        #[serde(default)]
+        live_streamability: LiveStreamability,
+    },
     /// Video cant be played because of DRM / Geoblock
     #[serde(rename_all = "camelCase")]
     Unplayable {
@@ -76,6 +79,20 @@ pub(crate) struct ErrorScreen {
 pub(crate) struct ErrorMessage {
     #[serde_as(as = "Text")]
     pub subreason: String,
+}
+
+#[derive(Default, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct LiveStreamability {
+    pub live_streamability_renderer: LiveStreamabilityRenderer,
+}
+
+#[derive(Default, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct LiveStreamabilityRenderer {
+    pub broadcast_id: Option<String>,
+    #[serde(default)]
+    pub display_endscreen: bool,
 }
 
 #[serde_as]

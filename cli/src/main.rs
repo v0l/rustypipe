@@ -425,6 +425,7 @@ enum ClientTypeArg {
     Mobile,
     Tv,
     Android,
+    AndroidVr,
     Ios,
 }
 
@@ -491,6 +492,7 @@ impl From<ClientTypeArg> for ClientType {
             ClientTypeArg::Mobile => Self::Mobile,
             ClientTypeArg::Tv => Self::Tv,
             ClientTypeArg::Android => Self::Android,
+            ClientTypeArg::AndroidVr => Self::AndroidVr,
             ClientTypeArg::Ios => Self::Ios,
         }
     }
@@ -1224,7 +1226,9 @@ async fn run() -> anyhow::Result<()> {
                                 if let Some(id) = artist.radio_id {
                                     anstream::println!("{} {}", "Radio:".blue(), id);
                                 }
-                                print_description(artist.description);
+                                if let Some(desc) = &artist.description {
+                                    print_richtext(desc);
+                                }
                                 if !artist.albums.is_empty() {
                                     print_h2("Albums");
                                     for b in artist.albums {
