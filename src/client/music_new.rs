@@ -3,11 +3,11 @@ use std::borrow::Cow;
 use crate::{
     client::response::music_item::MusicListMapper,
     error::{Error, ExtractionError},
-    model::{traits::FromYtItem, AlbumItem, TrackItem},
+    model::{AlbumItem, TrackItem, traits::FromYtItem},
     serializer::MapResult,
 };
 
-use super::{response, ClientType, MapRespCtx, MapResponse, QBrowse, RustyPipeQuery};
+use super::{ClientType, MapRespCtx, MapResponse, QBrowse, RustyPipeQuery, response};
 
 impl RustyPipeQuery {
     /// Get the new albums that were released on YouTube Music

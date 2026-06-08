@@ -3,11 +3,11 @@ use std::sync::Arc;
 use regex::Regex;
 use reqwest::Client;
 use rquickjs::{CatchResultExt, Context, Runtime};
-use rustypipe_deobf_extractor::{extract_deobf_fn, DEOBF_NSIG_FUNC_NAME, DEOBF_SIG_FUNC_NAME};
+use rustypipe_deobf_extractor::{DEOBF_NSIG_FUNC_NAME, DEOBF_SIG_FUNC_NAME, extract_deobf_fn};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    error::{internal::DeobfError, Error},
+    error::{Error, internal::DeobfError},
     report::{Level, Report, Reporter, RustyPipeInfo},
     util,
 };
@@ -34,26 +34,26 @@ impl DeobfData {
 
         let res = Self::extract_fns(&js_url, player_js.clone());
 
-        if let Err(e) = &res {
-            if let Some(reporter) = reporter {
-                let report = Report {
-                    info: RustyPipeInfo::new(None, None),
-                    level: Level::ERR,
-                    operation: "extract_deobf",
-                    error: Some(e.to_string()),
-                    msgs: vec![],
-                    deobf_data: None,
-                    http_request: crate::report::HTTPRequest {
-                        url: &js_url,
-                        method: "GET",
-                        req_header: None,
-                        req_body: None,
-                        status: 200,
-                        resp_body: &player_js,
-                    },
-                };
-                reporter.report(&report);
-            }
+        if let Err(e) = &res
+            && let Some(reporter) = reporter
+        {
+            let report = Report {
+                info: RustyPipeInfo::new(None, None),
+                level: Level::ERR,
+                operation: "extract_deobf",
+                error: Some(e.to_string()),
+                msgs: vec![],
+                deobf_data: None,
+                http_request: crate::report::HTTPRequest {
+                    url: &js_url,
+                    method: "GET",
+                    req_header: None,
+                    req_body: None,
+                    status: 200,
+                    resp_body: &player_js,
+                },
+            };
+            reporter.report(&report);
         }
         res
     }
@@ -215,7 +215,10 @@ c[36](c[8],c[32]),c[20](c[25],c[10]),c[2](c[22],c[8]),c[32](c[20],c[16]),c[32](c
     #[rstest]
     fn t_deobfuscate_sig(deobf: Deobfuscator) {
         let dsig = deobf.deobfuscate_sig("GOqGOqGOq0QJ8wRAIgaryQHfplJ9xJSKFywyaSMHuuwZYsoMTAvRvfm51qIGECIA5061zWeyfMPX9hEl_U6f9J0tr7GTJMKyPf5XNrJb5fb5i").unwrap();
-        assert_eq!(dsig, "AOq0QJ8wRAIgaryQHmplJ9xJSKFywyaSMHuuwZYsoMTfvRviG51qIGECIA5061zWeyfMPX9hEl_U6f9J0tr7GTJMKyPf5XNrJb5f");
+        assert_eq!(
+            dsig,
+            "AOq0QJ8wRAIgaryQHmplJ9xJSKFywyaSMHuuwZYsoMTfvRviG51qIGECIA5061zWeyfMPX9hEl_U6f9J0tr7GTJMKyPf5XNrJb5f"
+        );
     }
 
     #[rstest]

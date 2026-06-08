@@ -1,15 +1,15 @@
 use serde::Deserialize;
-use serde_with::{serde_as, DefaultOnError, VecSkipError};
+use serde_with::{DefaultOnError, VecSkipError, serde_as};
 
 use crate::serializer::text::{AttributedText, Text, TextComponents};
 
 use super::{
+    ContentsRenderer, SectionList, Tab,
     music_item::{
         Button, ItemSection, MusicContentsRenderer, MusicItemMenuEntry, MusicMicroformat,
         MusicThumbnailRenderer,
     },
     url_endpoint::OnTapWrap,
-    ContentsRenderer, SectionList, Tab,
 };
 
 /// Response model for YouTube Music playlists and albums

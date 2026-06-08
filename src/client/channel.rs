@@ -8,16 +8,16 @@ use crate::{
     client::response::YouTubeListItem,
     error::{Error, ExtractionError},
     model::{
-        paginator::{ContinuationEndpoint, Paginator},
         Channel, ChannelInfo, PlaylistItem, Verification, VideoItem,
+        paginator::{ContinuationEndpoint, Paginator},
     },
     param::{ChannelOrder, ChannelVideoTab, Language},
-    serializer::{text::TextComponent, MapResult},
-    util::{self, timeago, ProtoBuilder},
+    serializer::{MapResult, text::TextComponent},
+    util::{self, ProtoBuilder, timeago},
 };
 
 use super::{
-    response, ClientType, MapRespCtx, MapRespOptions, MapResponse, QContinuation, RustyPipeQuery,
+    ClientType, MapRespCtx, MapRespOptions, MapResponse, QContinuation, RustyPipeQuery, response,
 };
 
 #[derive(Debug, Serialize)]
@@ -701,9 +701,9 @@ mod tests {
     use rstest::rstest;
 
     use crate::{
-        client::{response, MapRespCtx, MapResponse},
+        client::{MapRespCtx, MapResponse, response},
         error::{ExtractionError, UnavailabilityReason},
-        model::{paginator::Paginator, Channel, ChannelInfo, PlaylistItem, VideoItem},
+        model::{Channel, ChannelInfo, PlaylistItem, VideoItem, paginator::Paginator},
         param::{ChannelOrder, ChannelVideoTab},
         serializer::MapResult,
         util::tests::TESTFILES,
@@ -819,7 +819,10 @@ mod tests {
             ChannelOrder::Popular,
             "\n$6461d7c8-0000-2040-87aa-089e0827e420",
         );
-        assert_eq!(videos_popular_token, "4qmFsgJgEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaRDhnWXdHaTU2TEVJcUNpWUtKRFkwTmpGa04yTTRMVEF3TURBdE1qQTBNQzA0TjJGaExUQTRPV1V3T0RJM1pUUXlNQmdD");
+        assert_eq!(
+            videos_popular_token,
+            "4qmFsgJgEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaRDhnWXdHaTU2TEVJcUNpWUtKRFkwTmpGa04yTTRMVEF3TURBdE1qQTBNQzA0TjJGaExUQTRPV1V3T0RJM1pUUXlNQmdD"
+        );
 
         let shorts_popular_token = order_ctoken(
             channel_id,
@@ -827,7 +830,10 @@ mod tests {
             ChannelOrder::Popular,
             "\n$64679ffb-0000-26b3-a1bd-582429d2c794",
         );
-        assert_eq!(shorts_popular_token, "4qmFsgJgEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaRDhnWXdHaTVTTERvcUNpWUtKRFkwTmpjNVptWmlMVEF3TURBdE1qWmlNeTFoTVdKa0xUVTRNalF5T1dReVl6YzVOQmdD");
+        assert_eq!(
+            shorts_popular_token,
+            "4qmFsgJgEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaRDhnWXdHaTVTTERvcUNpWUtKRFkwTmpjNVptWmlMVEF3TURBdE1qWmlNeTFoTVdKa0xUVTRNalF5T1dReVl6YzVOQmdD"
+        );
 
         let live_popular_token = order_ctoken(
             channel_id,
@@ -835,7 +841,10 @@ mod tests {
             ChannelOrder::Popular,
             "\n$64693069-0000-2a1e-8c7d-582429bd5ba8",
         );
-        assert_eq!(live_popular_token, "4qmFsgJgEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaRDhnWXdHaTV5TEVJcUNpWUtKRFkwTmprek1EWTVMVEF3TURBdE1tRXhaUzA0WXpka0xUVTRNalF5T1dKa05XSmhPQmdP");
+        assert_eq!(
+            live_popular_token,
+            "4qmFsgJgEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaRDhnWXdHaTV5TEVJcUNpWUtKRFkwTmprek1EWTVMVEF3TURBdE1tRXhaUzA0WXpka0xUVTRNalF5T1dKa05XSmhPQmdP"
+        );
     }
 
     #[test]
@@ -843,6 +852,9 @@ mod tests {
         let channel_id = "UCh8gHdtzO2tXd593_bjErWg";
 
         let token = channel_info_ctoken(channel_id, "\n$655b339a-0000-20b9-92dc-582429d254b4");
-        assert_eq!(token, "4qmFsgJgEhhVQ2g4Z0hkdHpPMnRYZDU5M19iakVyV2caRDhnWXJHaW1hQVNZS0pEWTFOV0l6TXpsaExUQXdNREF0TWpCaU9TMDVNbVJqTFRVNE1qUXlPV1F5TlRSaU5BJTNEJTNE");
+        assert_eq!(
+            token,
+            "4qmFsgJgEhhVQ2g4Z0hkdHpPMnRYZDU5M19iakVyV2caRDhnWXJHaW1hQVNZS0pEWTFOV0l6TXpsaExUQXdNREF0TWpCaU9TMDVNbVJqTFRVNE1qUXlPV1F5TlRSaU5BJTNEJTNE"
+        );
     }
 }

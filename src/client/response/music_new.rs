@@ -1,8 +1,8 @@
 use serde::Deserialize;
 
 use super::{
-    music_item::{Grid, SingleColumnBrowseResult},
     SectionList, Tab,
+    music_item::{Grid, SingleColumnBrowseResult},
 };
 
 #[derive(Debug, Deserialize)]

@@ -5,14 +5,14 @@ use serde::Serialize;
 use crate::{
     error::{Error, ExtractionError},
     model::{
+        SearchResult, YouTubeItem,
         paginator::{ContinuationEndpoint, Paginator},
         traits::FromYtItem,
-        SearchResult, YouTubeItem,
     },
     param::search_filter::SearchFilter,
 };
 
-use super::{response, ClientType, MapRespCtx, MapResponse, MapResult, RustyPipeQuery};
+use super::{ClientType, MapRespCtx, MapResponse, MapResult, RustyPipeQuery, response};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -143,7 +143,7 @@ mod tests {
     use rstest::rstest;
 
     use crate::{
-        client::{response, MapRespCtx, MapResponse},
+        client::{MapRespCtx, MapResponse, response},
         model::{SearchResult, YouTubeItem},
         serializer::MapResult,
         util::tests::TESTFILES,

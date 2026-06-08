@@ -10,8 +10,8 @@ use crate::{
 };
 
 use super::{
-    response::{self, music_item::MusicListMapper, url_endpoint::MusicPageType},
     ClientType, MapRespCtx, MapResponse, RustyPipeQuery,
+    response::{self, music_item::MusicListMapper, url_endpoint::MusicPageType},
 };
 
 #[derive(Debug, Serialize)]

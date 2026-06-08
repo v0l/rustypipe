@@ -10,8 +10,8 @@ use rustypipe::{
     client::{ClientType, RustyPipe},
     model::YouTubeItem,
     param::{
-        search_filter::{self, ItemType, SearchFilter},
         ChannelVideoTab, Country,
+        search_filter::{self, ItemType, SearchFilter},
     },
     report::{Report, Reporter},
 };

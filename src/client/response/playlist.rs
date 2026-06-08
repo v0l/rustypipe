@@ -1,12 +1,12 @@
 use serde::Deserialize;
-use serde_with::{serde_as, DefaultOnError, VecSkipError};
+use serde_with::{DefaultOnError, VecSkipError, serde_as};
 
 use crate::serializer::text::{AttributedText, Text, TextComponent, TextComponents};
 
 use super::{
-    url_endpoint::OnTapWrap, video_item::YouTubeListRenderer, Alert, ContentRenderer,
-    ContentsRenderer, ImageView, PageHeaderRendererContent, PhMetadataView, ResponseContext,
-    SectionList, Tab, TextBox, ThumbnailsWrap, TwoColumnBrowseResults,
+    Alert, ContentRenderer, ContentsRenderer, ImageView, PageHeaderRendererContent, PhMetadataView,
+    ResponseContext, SectionList, Tab, TextBox, ThumbnailsWrap, TwoColumnBrowseResults,
+    url_endpoint::OnTapWrap, video_item::YouTubeListRenderer,
 };
 
 #[serde_as]

@@ -1,11 +1,11 @@
 use serde::Deserialize;
-use serde_with::{rust::deserialize_ignore_any, serde_as, VecSkipError};
+use serde_with::{VecSkipError, rust::deserialize_ignore_any, serde_as};
 
-use crate::serializer::{text::Text, MapResult};
+use crate::serializer::{MapResult, text::Text};
 
 use super::{
-    music_item::{ListMusicItem, MusicCardShelf, MusicShelf},
     ContentsRenderer, SectionList, Tab,
+    music_item::{ListMusicItem, MusicCardShelf, MusicShelf},
 };
 
 /// Response model for YouTube Music search

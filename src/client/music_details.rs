@@ -5,18 +5,18 @@ use serde::Serialize;
 use crate::{
     error::{Error, ExtractionError},
     model::{
-        paginator::{ContinuationEndpoint, Paginator},
         ArtistId, Lyrics, MusicRelated, TrackDetails, TrackItem,
+        paginator::{ContinuationEndpoint, Paginator},
     },
     serializer::MapResult,
 };
 
 use super::{
+    ClientType, MapRespCtx, MapResponse, QBrowse, RustyPipeQuery,
     response::{
         self,
-        music_item::{map_queue_item, MusicListMapper},
+        music_item::{MusicListMapper, map_queue_item},
     },
-    ClientType, MapRespCtx, MapResponse, QBrowse, RustyPipeQuery,
 };
 
 #[derive(Debug, Serialize)]

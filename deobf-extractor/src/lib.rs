@@ -13,7 +13,7 @@ use oxc_ast::ast::{
 };
 use oxc_parser::Parser;
 use oxc_semantic::NodeId;
-use oxc_span::{GetSpan, SourceType, SPAN};
+use oxc_span::{GetSpan, SPAN, SourceType};
 use oxc_str::Ident;
 
 use extract::{extract_function, makeprog};

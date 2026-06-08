@@ -5,7 +5,7 @@ use std::{
     ffi::OsString,
     path::PathBuf,
     str::FromStr,
-    sync::{atomic::AtomicUsize, Arc},
+    sync::{Arc, atomic::AtomicUsize},
     time::Duration,
 };
 
@@ -18,12 +18,12 @@ use rustypipe::{
     cache::FileStorage,
     client::{ClientType, RustyPipe},
     model::{
-        richtext::{RichText, ToPlaintext},
-        traits::YtEntity,
         ArtistId, AudioCodec, Comment, MusicSearchResult, TrackItem, TrackType, UrlTarget,
         Verification, YouTubeItem,
+        richtext::{RichText, ToPlaintext},
+        traits::YtEntity,
     },
-    param::{search_filter, ChannelVideoTab, Country, Language, StreamFilter},
+    param::{ChannelVideoTab, Country, Language, StreamFilter, search_filter},
     report::FileReporter,
 };
 use rustypipe_downloader::{
@@ -31,7 +31,7 @@ use rustypipe_downloader::{
 };
 use serde::Serialize;
 use tracing::level_filters::LevelFilter;
-use tracing_subscriber::{fmt::MakeWriter, EnvFilter};
+use tracing_subscriber::{EnvFilter, fmt::MakeWriter};
 
 #[derive(Parser)]
 #[clap(
@@ -103,10 +103,11 @@ impl DownloadTarget {
     fn assert_dir(&self) {
         if self.output_file.is_some() {
             panic!("Cannot download multiple videos to a single file")
-        } else if let Some(template) = &self.template {
-            if !template.contains("{id}") && !template.contains("{title}") {
-                panic!("Template must contain {{id}} or {{title}} variables")
-            }
+        } else if let Some(template) = &self.template
+            && !template.contains("{id}")
+            && !template.contains("{title}")
+        {
+            panic!("Template must contain {{id}} or {{title}} variables")
         }
     }
 
@@ -529,10 +530,8 @@ fn print_entities(items: &[impl YtEntity], with_type: bool) {
 }
 
 fn print_entity(e: &impl YtEntity, with_type: bool) {
-    if with_type {
-        if let Some(t) = e.music_item_type() {
-            anstream::print!("{: >8} ", format!("{t:?}").dimmed());
-        }
+    if with_type && let Some(t) = e.music_item_type() {
+        anstream::print!("{: >8} ", format!("{t:?}").dimmed());
     }
     anstream::print!("[{}] {}", e.id(), e.name().bold());
     if let Some(n) = e.channel_name() {
@@ -693,11 +692,11 @@ fn print_music_search<T: Serialize + YtEntity>(
 }
 
 fn print_description(desc: Option<String>) {
-    if let Some(desc) = desc {
-        if !desc.is_empty() {
-            print_h2("Description");
-            println!("{}", desc.trim());
-        }
+    if let Some(desc) = desc
+        && !desc.is_empty()
+    {
+        print_h2("Description");
+        println!("{}", desc.trim());
     }
 }
 

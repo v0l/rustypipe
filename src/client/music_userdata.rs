@@ -2,13 +2,13 @@ use std::fmt::Debug;
 
 use crate::{
     client::{
-        response::{self, music_item::MusicListMapper},
         ClientType, MapResponse, QBrowseParams, RustyPipeQuery,
+        response::{self, music_item::MusicListMapper},
     },
     error::{Error, ExtractionError},
     model::{
-        paginator::{ContinuationEndpoint, Paginator},
         AlbumItem, ArtistItem, HistoryItem, MusicPlaylist, MusicPlaylistItem, TrackItem,
+        paginator::{ContinuationEndpoint, Paginator},
     },
     serializer::MapResult,
 };

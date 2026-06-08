@@ -3,7 +3,7 @@ use std::{collections::BTreeMap, fs::File, io::BufReader};
 use path_macro::path;
 use rustypipe::{
     client::{ClientType, RustyPipe},
-    param::{Language, LANGUAGES},
+    param::{LANGUAGES, Language},
 };
 use serde::Deserialize;
 use serde_with::rust::deserialize_ignore_any;

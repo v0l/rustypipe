@@ -1,16 +1,16 @@
 use std::{borrow::Cow, convert::TryFrom};
 
 use serde::{Deserialize, Deserializer};
-use serde_with::{serde_as, DefaultOnError, DeserializeAs, VecSkipError};
+use serde_with::{DefaultOnError, DeserializeAs, VecSkipError, serde_as};
 
 use crate::{
     client::response::{
+        AttachmentRun,
         url_endpoint::{
             MusicPage, MusicPageType, MusicVideoType, NavigationEndpoint, OnTap, PageType,
         },
-        AttachmentRun,
     },
-    model::{richtext::Style, UrlTarget, Verification},
+    model::{UrlTarget, Verification, richtext::Style},
     util,
 };
 

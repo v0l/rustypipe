@@ -5,15 +5,15 @@ use time::OffsetDateTime;
 use crate::{
     error::{Error, ExtractionError},
     model::{
+        ChannelId, Playlist, VideoItem,
         paginator::{ContinuationEndpoint, Paginator},
         richtext::RichText,
-        ChannelId, Playlist, VideoItem,
     },
     serializer::text::{TextComponent, TextComponents},
-    util::{self, dictionary, timeago, TryRemove},
+    util::{self, TryRemove, dictionary, timeago},
 };
 
-use super::{response, ClientType, MapRespCtx, MapResponse, MapResult, QBrowse, RustyPipeQuery};
+use super::{ClientType, MapRespCtx, MapResponse, MapResult, QBrowse, RustyPipeQuery, response};
 
 impl RustyPipeQuery {
     /// Get a YouTube playlist

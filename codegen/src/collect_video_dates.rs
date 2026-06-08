@@ -3,11 +3,11 @@ use std::{
     fs::File,
 };
 
-use futures_util::{stream, StreamExt};
+use futures_util::{StreamExt, stream};
 use path_macro::path;
 use rustypipe::{
     client::{RustyPipe, RustyPipeQuery},
-    param::{Language, LANGUAGES},
+    param::{LANGUAGES, Language},
 };
 
 use crate::util::DICT_DIR;

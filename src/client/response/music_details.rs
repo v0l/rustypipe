@@ -1,13 +1,13 @@
 use serde::Deserialize;
-use serde_with::{serde_as, DefaultOnError, VecSkipError};
+use serde_with::{DefaultOnError, VecSkipError, serde_as};
 
 use crate::serializer::text::Text;
 
 use super::ContentsRenderer;
 use super::TextBox;
 use super::{
-    music_item::{ItemSection, PlaylistPanelRenderer},
     ContentRenderer,
+    music_item::{ItemSection, PlaylistPanelRenderer},
 };
 
 /// Response model for YouTube Music track details

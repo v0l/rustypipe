@@ -61,10 +61,10 @@ use std::collections::HashMap;
 use std::marker::PhantomData;
 
 use serde::{
-    de::{IgnoredAny, Visitor},
     Deserialize,
+    de::{IgnoredAny, Visitor},
 };
-use serde_with::{serde_as, DisplayFromStr, VecSkipError};
+use serde_with::{DisplayFromStr, VecSkipError, serde_as};
 
 use crate::error::ExtractionError;
 use crate::serializer::text::{AttributedText, Text, TextComponent};

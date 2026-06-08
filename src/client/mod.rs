@@ -37,8 +37,8 @@ use std::{borrow::Cow, fmt::Debug, time::Duration};
 
 use once_cell::sync::Lazy;
 use regex::Regex;
-use reqwest::{header, Client, ClientBuilder, Request, RequestBuilder, Response, StatusCode};
-use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use reqwest::{Client, ClientBuilder, Request, RequestBuilder, Response, StatusCode, header};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use sha1::{Digest, Sha1};
 use time::{OffsetDateTime, UtcOffset};
 use tokio::sync::RwLock as AsyncRwLock;
@@ -46,12 +46,12 @@ use tokio::sync::RwLock as AsyncRwLock;
 use crate::error::AuthError;
 use crate::util::VisitorDataCache;
 use crate::{
-    cache::{CacheStorage, FileStorage, DEFAULT_CACHE_FILE},
+    cache::{CacheStorage, DEFAULT_CACHE_FILE, FileStorage},
     deobfuscate::DeobfData,
     error::{Error, ExtractionError},
     model::ArtistId,
     param::{Country, Language},
-    report::{FileReporter, Level, Report, Reporter, RustyPipeInfo, DEFAULT_REPORT_DIR},
+    report::{DEFAULT_REPORT_DIR, FileReporter, Level, Report, Reporter, RustyPipeInfo},
     serializer::MapResult,
     util,
 };
@@ -1299,7 +1299,9 @@ impl RustyPipe {
                             deobf_data.retry_later(24);
                             let res = match deobf_data.get_expired() {
                                 Some(d) => {
-                                    tracing::warn!("could not get new deobf data ({e}), falling back to expired cache");
+                                    tracing::warn!(
+                                        "could not get new deobf data ({e}), falling back to expired cache"
+                                    );
                                     Ok(d.clone())
                                 }
                                 None => Err(e),
@@ -1841,7 +1843,9 @@ impl RustyPipeQuery {
                 ANDROID_CLIENT_VERSION, ANDROID_VERSION
             )
             .into(),
-            ClientType::AndroidVr => Cow::Borrowed("com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; en_US; Quest 3 Build/SQ3A.220605.009.A1) gzip"),
+            ClientType::AndroidVr => Cow::Borrowed(
+                "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; en_US; Quest 3 Build/SQ3A.220605.009.A1) gzip",
+            ),
             ClientType::Ios => format!(
                 "com.google.ios.youtube/{} ({}; U; CPU iOS {} like Mac OS X)",
                 IOS_CLIENT_VERSION, IOS_DEVICE_MODEL, IOS_VERSION
@@ -2550,44 +2554,44 @@ impl RustyPipeQuery {
             }
         };
 
-        if level > Level::DBG || self.opts.report {
-            if let Some(reporter) = &self.client.inner.reporter {
-                let report = Report {
-                    info: self.rp_info(),
-                    level,
-                    operation: &format!("{operation}({id})"),
-                    error,
-                    msgs,
-                    deobf_data: ctx_src.deobf.cloned(),
-                    http_request: crate::report::HTTPRequest {
-                        url: request.url().as_str(),
-                        method: request.method().as_str(),
-                        req_header: Some(
-                            request
-                                .headers()
-                                .iter()
-                                .filter(|(k, _)| k != &header::COOKIE)
-                                .map(|(k, v)| {
-                                    let vstr = if k == header::AUTHORIZATION {
-                                        "[redacted]"
-                                    } else {
-                                        v.to_str().unwrap_or_default()
-                                    };
-                                    (k.as_str(), vstr.to_owned())
-                                })
-                                .collect(),
-                        ),
-                        req_body: request
-                            .body()
-                            .as_ref()
-                            .and_then(|b| b.as_bytes())
-                            .map(|b| String::from_utf8_lossy(b).into_owned()),
-                        status: req_res.status.into(),
-                        resp_body: &req_res.body,
-                    },
-                };
-                reporter.report(&report);
-            }
+        if (level > Level::DBG || self.opts.report)
+            && let Some(reporter) = &self.client.inner.reporter
+        {
+            let report = Report {
+                info: self.rp_info(),
+                level,
+                operation: &format!("{operation}({id})"),
+                error,
+                msgs,
+                deobf_data: ctx_src.deobf.cloned(),
+                http_request: crate::report::HTTPRequest {
+                    url: request.url().as_str(),
+                    method: request.method().as_str(),
+                    req_header: Some(
+                        request
+                            .headers()
+                            .iter()
+                            .filter(|(k, _)| k != &header::COOKIE)
+                            .map(|(k, v)| {
+                                let vstr = if k == header::AUTHORIZATION {
+                                    "[redacted]"
+                                } else {
+                                    v.to_str().unwrap_or_default()
+                                };
+                                (k.as_str(), vstr.to_owned())
+                            })
+                            .collect(),
+                    ),
+                    req_body: request
+                        .body()
+                        .as_ref()
+                        .and_then(|b| b.as_bytes())
+                        .map(|b| String::from_utf8_lossy(b).into_owned()),
+                    status: req_res.status.into(),
+                    resp_body: &req_res.body,
+                },
+            };
+            reporter.report(&report);
         }
 
         if res.is_ok() && level > Level::DBG && self.opts.strict {
@@ -2733,7 +2737,9 @@ trait MapResponse<T> {
 
 fn validate_country(country: Country) -> Country {
     if country == Country::Zz {
-        tracing::warn!("Country:Zz (Global) can only be used for fetching music charts, falling back to Country:Us");
+        tracing::warn!(
+            "Country:Zz (Global) can only be used for fetching music charts, falling back to Country:Us"
+        );
         Country::Us
     } else {
         country

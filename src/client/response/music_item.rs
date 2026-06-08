@@ -2,28 +2,28 @@
 
 use double_ended_peekable::DoubleEndedPeekableExt;
 use serde::Deserialize;
-use serde_with::{rust::deserialize_ignore_any, serde_as, DefaultOnError, VecSkipError};
+use serde_with::{DefaultOnError, VecSkipError, rust::deserialize_ignore_any, serde_as};
 
 use crate::{
     error::ExtractionError,
     model::{
-        self, traits::FromYtItem, AlbumId, AlbumItem, AlbumType, ArtistId, ArtistItem, ChannelId,
-        MusicItem, MusicItemType, MusicPlaylistItem, TrackItem, UserItem,
+        self, AlbumId, AlbumItem, AlbumType, ArtistId, ArtistItem, ChannelId, MusicItem,
+        MusicItemType, MusicPlaylistItem, TrackItem, UserItem, traits::FromYtItem,
     },
     param::Language,
     serializer::{
-        text::{Text, TextComponent, TextComponents},
         MapResult,
+        text::{Text, TextComponent, TextComponents},
     },
     util::{self, dictionary, timeago},
 };
 
 use super::{
+    ContentsRenderer, ContinuationActionWrap, ContinuationEndpoint, MusicContinuationData,
+    SimpleHeaderRenderer, Thumbnails, ThumbnailsWrap,
     url_endpoint::{
         BrowseEndpointWrap, MusicPage, MusicPageType, MusicVideoType, NavigationEndpoint, PageType,
     },
-    ContentsRenderer, ContinuationActionWrap, ContinuationEndpoint, MusicContinuationData,
-    SimpleHeaderRenderer, Thumbnails, ThumbnailsWrap,
 };
 
 #[cfg(feature = "userdata")]
@@ -568,9 +568,10 @@ impl MusicListMapper {
         self.warnings.append(&mut res.warnings);
         res.c.into_iter().for_each(|item| {
             if let Some(et) = self.add_response_item(item)
-                && etype.is_none() {
-                    etype = Some(et);
-                }
+                && etype.is_none()
+            {
+                etype = Some(et);
+            }
         });
         etype
     }
@@ -785,18 +786,18 @@ impl MusicListMapper {
                 // from the album artist. In this case dont copy the album artist.
                 if let Some((fb_artists, _)) = &self.artists
                     && artists.is_empty()
-                        && (self.artist_page
-                            || artist_id.is_none()
-                            || fb_artists.iter().any(|fb_id| {
-                                fb_id
-                                    .id
-                                    .as_deref()
-                                    .map(|aid| artist_id.as_deref() == Some(aid))
-                                    .unwrap_or_default()
-                            }))
-                    {
-                        artists.clone_from(fb_artists);
-                    }
+                    && (self.artist_page
+                        || artist_id.is_none()
+                        || fb_artists.iter().any(|fb_id| {
+                            fb_id
+                                .id
+                                .as_deref()
+                                .map(|aid| artist_id.as_deref() == Some(aid))
+                                .unwrap_or_default()
+                        }))
+                {
+                    artists.clone_from(fb_artists);
+                }
 
                 let track_nr = item.index.and_then(|txt| util::parse_numeric(&txt).ok());
 
@@ -868,9 +869,10 @@ impl MusicListMapper {
                         // Album artist links may be invisible on the search page, so
                         // fall back to menu data
                         if let Some(a1) = artists.first_mut()
-                            && a1.id.is_none() {
-                                a1.id.clone_from(&artist_id);
-                            }
+                            && a1.id.is_none()
+                        {
+                            a1.id.clone_from(&artist_id);
+                        }
 
                         let year =
                             subtitle_p3.and_then(|st| util::parse_numeric(st.first_str()).ok());

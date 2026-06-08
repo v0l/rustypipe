@@ -1,10 +1,10 @@
 use serde::Deserialize;
-use serde_with::{rust::deserialize_ignore_any, serde_as, DefaultOnError, VecSkipError};
+use serde_with::{DefaultOnError, VecSkipError, rust::deserialize_ignore_any, serde_as};
 
 use super::{
-    video_item::YouTubeListRenderer, Alert, AttachmentRun, AvatarViewModel, ChannelBadge,
-    ContentRenderer, ContentsRenderer, ContinuationActionWrap, ImageView,
-    PageHeaderRendererContent, PhMetadataView, ResponseContext, Thumbnails, TwoColumnBrowseResults,
+    Alert, AttachmentRun, AvatarViewModel, ChannelBadge, ContentRenderer, ContentsRenderer,
+    ContinuationActionWrap, ImageView, PageHeaderRendererContent, PhMetadataView, ResponseContext,
+    Thumbnails, TwoColumnBrowseResults, video_item::YouTubeListRenderer,
 };
 use crate::{
     model::Verification,

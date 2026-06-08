@@ -17,7 +17,7 @@ use time::{Date, Duration, Month, OffsetDateTime, UtcOffset};
 
 use crate::{
     param::Language,
-    util::{self, dictionary, SplitNumbers, SplitTokens},
+    util::{self, SplitNumbers, SplitTokens, dictionary},
 };
 
 /// Parsed TimeAgo string, contains amount and time unit.

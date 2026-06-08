@@ -45,7 +45,7 @@ pub fn now_sec() -> OffsetDateTime {
 #[cfg(test)]
 mod tests {
     use rstest::rstest;
-    use time::{macros::date, Date};
+    use time::{Date, macros::date};
 
     #[rstest]
     #[case::this_week(date!(2025-01-17), 0, date!(2025-01-13))]

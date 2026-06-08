@@ -6,7 +6,7 @@ pub mod dictionary;
 pub mod timeago;
 
 pub use date::{now_sec, shift_months, shift_weeks_monday, shift_years};
-pub use protobuf::{string_from_pb, ProtoBuilder};
+pub use protobuf::{ProtoBuilder, string_from_pb};
 pub use visitor_data::VisitorDataCache;
 
 use std::{
@@ -22,7 +22,7 @@ use url::Url;
 
 use crate::{
     error::Error,
-    param::{Country, Language, COUNTRIES},
+    param::{COUNTRIES, Country, Language},
     serializer::text::TextComponent,
 };
 
@@ -236,10 +236,9 @@ pub fn sanitize_yt_url(url: &str) -> String {
         // Convert redirect url
         if parsed_url.host_str().unwrap_or_default() == "www.youtube.com"
             && parsed_url.path() == "/redirect"
+            && let Some((_, url)) = parsed_url.query_pairs().find(|(k, _)| k == "q")
         {
-            if let Some((_, url)) = parsed_url.query_pairs().find(|(k, _)| k == "q") {
-                parsed_url = Url::parse(url.as_ref()).ok()?;
-            }
+            parsed_url = Url::parse(url.as_ref()).ok()?;
         }
 
         // Remove GA tracking params
@@ -273,11 +272,7 @@ pub fn div_ceil(a: u32, b: u32) -> u32 {
     let d = a / b;
     let r = a % b;
 
-    if r > 0 && b > 0 {
-        d + 1
-    } else {
-        d
-    }
+    if r > 0 && b > 0 { d + 1 } else { d }
 }
 
 #[allow(dead_code)]
@@ -699,7 +694,7 @@ pub(crate) mod tests {
     #[rstest]
     #[case(
         "https://www.youtube.com/redirect?event=video_description&redir_token=QUFFLUhqbXFjbjZ6bWdHc1VFLVNBN1NiRGR1QmRuR0lGZ3xBQ3Jtc0trcG1fWHpRNlE2eGNER0ZGczFlZXM5ZlctZzFSbl8wcHdieTlTb1ktSUc5OTZxVDVQamcxdS0yRjJJelFWTGdOS09nUk8xRExqbWhOSG5MTm83WG1QQzJqZTJuT2d6cGp0cEZTWmdsal80ODk0WkNESQ&q=http%3A%2F%2Fincompetech.com%2Fmusic%2Froyalty-free%2F&v=86YLFOog4GM",
-        "http://incompetech.com/music/royalty-free/",
+        "http://incompetech.com/music/royalty-free/"
     )]
     #[case("https://www.gnu.org", "https://www.gnu.org/")]
     #[case(
@@ -708,7 +703,7 @@ pub(crate) mod tests {
     )]
     #[case(
         "https://www.youtube.com/redirect?event=product_shelf&redir_token=QUFFLUhqbDVUMUF3SndkcDFJbzMxYkNIMDRWSzRVQU84QXxBQ3Jtc0tsQWdpaUlaMzFUQmQwSGYwR3dDRDhHWld1bFFtUmlmMng0MmxtN19iVW1EeV9oSk1Xb1VlQ1UyT2xUOWhPdUZvVEZ6UWE4Unlia3pwZXhpUmd4RVg4eWZtcHFId2RJVkMyMUFIMDhiUVUzc2x6ZVNxbw&q=https%3A%2F%2Flttstore.com%2F%3Futm_medium%3Dproduct_shelf%26utm_source%3Dyoutube%26utm_content%3DYT-AERwsnLS3vZeiqL7_mR16DPg7FPBWvP7OW-zX2M1UIPlexPS8-gpk-2c3epSZ8lJ5NYbLof0MXDKhRLCSyfOn9BYJrcG8YtpTA9VU2VXUVhhl9AKi87G_-vFhj6jcGN1CWcYYvmZYbIqA93kwkeFuUh46ntDZR1Y8p5WygwVlhfxy_BZiNbzkWw%253D&v=nFDBxBUfE74",
-        "https://lttstore.com/",
+        "https://lttstore.com/"
     )]
     fn t_sanitize_yt_url(#[case] url: &str, #[case] expect: &str) {
         let res = sanitize_yt_url(url);

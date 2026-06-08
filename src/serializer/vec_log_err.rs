@@ -1,8 +1,8 @@
 use std::{fmt, marker::PhantomData};
 
 use serde::{
-    de::{IgnoredAny, SeqAccess, Visitor},
     Deserialize,
+    de::{IgnoredAny, SeqAccess, Visitor},
 };
 
 use super::MapResult;

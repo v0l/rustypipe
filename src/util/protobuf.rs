@@ -93,11 +93,7 @@ fn parse_varint<P: Iterator<Item = u8>>(pb: &mut P) -> Option<u64> {
             break;
         }
     }
-    if num_read == 0 {
-        None
-    } else {
-        Some(result)
-    }
+    if num_read == 0 { None } else { Some(result) }
 }
 
 fn parse_field<P: Iterator<Item = u8>>(pb: &mut P) -> Option<(u32, u8)> {

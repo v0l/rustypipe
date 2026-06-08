@@ -81,13 +81,12 @@ impl<'a> FunctionFinder<'a> {
             // g.hB = fn
             AssignmentTarget::StaticMemberExpression(static_member_expression) => {
                 // First level must be g.
-                if let Expression::Identifier(oid) = &static_member_expression.object {
-                    if self.g
-                        && oid.name == "g"
-                        && static_member_expression.property.name.as_str() == self.name
-                    {
-                        return i + 1;
-                    }
+                if let Expression::Identifier(oid) = &static_member_expression.object
+                    && self.g
+                    && oid.name == "g"
+                    && static_member_expression.property.name.as_str() == self.name
+                {
+                    return i + 1;
                 }
                 self.expression_matches(&static_member_expression.object, i)
             }
@@ -108,13 +107,12 @@ impl<'a> FunctionFinder<'a> {
                 self.expression_matches(&computed_member_expression.object, i + 1)
             }
             Expression::StaticMemberExpression(static_member_expression) => {
-                if let Expression::Identifier(oid) = &static_member_expression.object {
-                    if self.g
-                        && oid.name == "g"
-                        && static_member_expression.property.name.as_str() == self.name
-                    {
-                        return i + 1;
-                    }
+                if let Expression::Identifier(oid) = &static_member_expression.object
+                    && self.g
+                    && oid.name == "g"
+                    && static_member_expression.property.name.as_str() == self.name
+                {
+                    return i + 1;
                 }
                 self.expression_matches(&static_member_expression.object, i + 1)
             }
@@ -124,11 +122,7 @@ impl<'a> FunctionFinder<'a> {
     }
 
     fn id_matches(&self, id: &str, i: usize) -> usize {
-        if !self.g && id == self.name {
-            i + 1
-        } else {
-            0
-        }
+        if !self.g && id == self.name { i + 1 } else { 0 }
     }
 }
 
@@ -157,14 +151,13 @@ impl<'a> VisitMut<'a> for FunctionFinder<'a> {
     }
 
     fn visit_variable_declarator(&mut self, it: &mut VariableDeclarator<'a>) {
-        if !self.g && self.found.is_none() {
-            if let BindingPattern::BindingIdentifier(ident) = &it.id {
-                if ident.name.as_str() == self.name {
-                    if let Some(init) = &mut it.init {
-                        self.found = Some(init.take_in(self.allocator));
-                    }
-                }
-            }
+        if !self.g
+            && self.found.is_none()
+            && let BindingPattern::BindingIdentifier(ident) = &it.id
+            && ident.name.as_str() == self.name
+            && let Some(init) = &mut it.init
+        {
+            self.found = Some(init.take_in(self.allocator));
         }
     }
 }
@@ -224,37 +217,27 @@ struct DeobfFinder {
 impl DeobfFinder {
     /// p0 = new g.Hd(p0, !0);
     fn is_url_creation(stmt: &Statement<'_>, p0: &str) -> bool {
-        if let Statement::ExpressionStatement(expr) = stmt {
-            if let Expression::AssignmentExpression(ae) = &expr.expression {
-                if ae.operator == AssignmentOperator::Assign
-                    && ae.left.get_identifier_name().is_some_and(|n| n == p0)
-                {
-                    if let Expression::NewExpression(ne) = &ae.right {
-                        if let Expression::StaticMemberExpression(gne) = &ne.callee {
-                            if gne
-                                .object
-                                .get_identifier_reference()
-                                .is_some_and(|r| r.name == "g")
-                                && ne.arguments.len() == 2
-                            {
-                                let a0 = &ne.arguments[0];
-                                let a1 = &ne.arguments[1];
+        if let Statement::ExpressionStatement(expr) = stmt
+            && let Expression::AssignmentExpression(ae) = &expr.expression
+            && ae.operator == AssignmentOperator::Assign
+            && ae.left.get_identifier_name().is_some_and(|n| n == p0)
+            && let Expression::NewExpression(ne) = &ae.right
+            && let Expression::StaticMemberExpression(gne) = &ne.callee
+            && gne
+                .object
+                .get_identifier_reference()
+                .is_some_and(|r| r.name == "g")
+            && ne.arguments.len() == 2
+        {
+            let a0 = &ne.arguments[0];
+            let a1 = &ne.arguments[1];
 
-                                if a0.as_expression().is_some_and(|x| x.is_specific_id(p0)) {
-                                    if let Some(Expression::UnaryExpression(ue)) =
-                                        a1.as_expression()
-                                    {
-                                        if ue.operator == UnaryOperator::LogicalNot
-                                            && ue.argument.is_number_0()
-                                        {
-                                            return true;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+            if a0.as_expression().is_some_and(|x| x.is_specific_id(p0))
+                && let Some(Expression::UnaryExpression(ue)) = a1.as_expression()
+                && ue.operator == UnaryOperator::LogicalNot
+                && ue.argument.is_number_0()
+            {
+                return true;
             }
         }
         false
@@ -262,30 +245,28 @@ impl DeobfFinder {
 
     /// p0.set("alr", "yes");
     fn is_set_alr_yes(stmt: &Statement<'_>, p0: &str) -> bool {
-        if let Statement::ExpressionStatement(expr) = stmt {
-            if let Expression::CallExpression(call) = &expr.expression {
-                if let Some(callee) = call.callee.as_member_expression() {
-                    if callee.object().is_specific_id(p0) {
-                        if callee.static_property_name().is_some_and(|pn| pn != "set") {
-                            return false;
-                        }
-                        if call.arguments.len() == 2 {
-                            if let (Some(a0), Some(a1)) = (
-                                call.arguments[0].as_expression(),
-                                call.arguments[1].as_expression(),
-                            ) {
-                                // accept string literal "alr" or any expression in case this gets obfuscated
-                                if a0.is_string_literal() && !a0.is_specific_string_literal("alr") {
-                                    return false;
-                                }
-                                if a1.is_string_literal() && !a1.is_specific_string_literal("yes") {
-                                    return false;
-                                }
-                                return true;
-                            }
-                        }
-                    }
+        if let Statement::ExpressionStatement(expr) = stmt
+            && let Expression::CallExpression(call) = &expr.expression
+            && let Some(callee) = call.callee.as_member_expression()
+            && callee.object().is_specific_id(p0)
+        {
+            if callee.static_property_name().is_some_and(|pn| pn != "set") {
+                return false;
+            }
+            if call.arguments.len() == 2
+                && let (Some(a0), Some(a1)) = (
+                    call.arguments[0].as_expression(),
+                    call.arguments[1].as_expression(),
+                )
+            {
+                // accept string literal "alr" or any expression in case this gets obfuscated
+                if a0.is_string_literal() && !a0.is_specific_string_literal("alr") {
+                    return false;
                 }
+                if a1.is_string_literal() && !a1.is_specific_string_literal("yes") {
+                    return false;
+                }
+                return true;
             }
         }
         false
@@ -311,23 +292,23 @@ impl DeobfFinder {
         };
 
         res.is_some_and(|(body, p0)| {
-            if let Some(p0) = p0 {
-                if let BindingPattern::BindingIdentifier(p0_id) = &p0.pattern {
-                    let p0n = p0_id.name.as_str();
-                    if !(4..11).contains(&body.statements.len()) {
-                        return false;
-                    }
-                    if let Some(i_url_creation) = body
+            if let Some(p0) = p0
+                && let BindingPattern::BindingIdentifier(p0_id) = &p0.pattern
+            {
+                let p0n = p0_id.name.as_str();
+                if !(4..11).contains(&body.statements.len()) {
+                    return false;
+                }
+                if let Some(i_url_creation) = body
+                    .statements
+                    .iter()
+                    .position(|s| Self::is_url_creation(s, p0n))
+                {
+                    return body
                         .statements
                         .iter()
-                        .position(|s| Self::is_url_creation(s, p0n))
-                    {
-                        return body
-                            .statements
-                            .iter()
-                            .skip(i_url_creation + 1)
-                            .any(|s| Self::is_set_alr_yes(s, p0n));
-                    }
+                        .skip(i_url_creation + 1)
+                        .any(|s| Self::is_set_alr_yes(s, p0n));
                 }
             }
             false
@@ -360,14 +341,12 @@ impl<'a> Visit<'a> for DeobfFinder {
     }
 
     fn visit_variable_declarator(&mut self, it: &VariableDeclarator<'a>) {
-        if self.found.is_none() {
-            if let Some(init) = &it.init {
-                if Self::is_deobf_function(init) {
-                    if let Some(ident) = it.id.get_identifier_name() {
-                        self.found = Some(ident.to_string());
-                    }
-                }
-            }
+        if self.found.is_none()
+            && let Some(init) = &it.init
+            && Self::is_deobf_function(init)
+            && let Some(ident) = it.id.get_identifier_name()
+        {
+            self.found = Some(ident.to_string());
         }
     }
 }

@@ -5,17 +5,17 @@ use serde::Serialize;
 use crate::{
     error::{Error, ExtractionError},
     model::{
-        paginator::{ContinuationEndpoint, Paginator},
         ChannelTag, Chapter, Comment, Verification, VideoDetails, VideoItem,
+        paginator::{ContinuationEndpoint, Paginator},
     },
     param::Language,
     serializer::MapResult,
-    util::{self, timeago, TryRemove},
+    util::{self, TryRemove, timeago},
 };
 
 use super::{
-    response::{self, video_details::Payload, IconType},
     ClientType, MapRespCtx, MapResponse, QContinuation, RustyPipeQuery,
+    response::{self, IconType, video_details::Payload},
 };
 
 #[derive(Debug, Serialize)]
@@ -196,7 +196,7 @@ impl MapResponse<VideoDetails> for response::VideoDetails {
                 _ => {
                     return Err(ExtractionError::InvalidData(
                         "could not find primary_info".into(),
-                    ))
+                    ));
                 }
             };
 
@@ -247,7 +247,7 @@ impl MapResponse<VideoDetails> for response::VideoDetails {
             _ => {
                 return Err(ExtractionError::InvalidData(
                     "could not find secondary_info".into(),
-                ))
+                ));
             }
         };
 
@@ -262,7 +262,7 @@ impl MapResponse<VideoDetails> for response::VideoDetails {
                 _ => {
                     return Err(ExtractionError::InvalidData(
                         "invalid channel link type".into(),
-                    ))
+                    ));
                 }
             },
             _ => return Err(ExtractionError::InvalidData("invalid channel link".into())),
@@ -672,7 +672,7 @@ mod tests {
     use rstest::rstest;
 
     use crate::{
-        client::{response, MapRespCtx, MapResponse},
+        client::{MapRespCtx, MapResponse, response},
         util::tests::TESTFILES,
     };
 

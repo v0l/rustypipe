@@ -7,8 +7,8 @@ use crate::{
 };
 
 use super::{
-    response::{self, music_item::MusicListMapper, url_endpoint::NavigationEndpoint},
     ClientType, MapRespCtx, MapResponse, QBrowse, QBrowseParams, RustyPipeQuery,
+    response::{self, music_item::MusicListMapper, url_endpoint::NavigationEndpoint},
 };
 
 impl RustyPipeQuery {

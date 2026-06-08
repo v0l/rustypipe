@@ -6,7 +6,7 @@ use crate::{
     serializer::MapResult,
 };
 
-use super::{response, ClientType, MapRespCtx, MapResponse, QBrowseParams, RustyPipeQuery};
+use super::{ClientType, MapRespCtx, MapResponse, QBrowseParams, RustyPipeQuery, response};
 
 impl RustyPipeQuery {
     /// Get the videos from the YouTube trending page
@@ -63,7 +63,7 @@ mod tests {
     use rstest::rstest;
 
     use crate::{
-        client::{response, MapRespCtx, MapResponse},
+        client::{MapRespCtx, MapResponse, response},
         model::VideoItem,
         serializer::MapResult,
         util::tests::TESTFILES,

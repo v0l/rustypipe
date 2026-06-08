@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use super::{video_item::YouTubeListRendererWrap, Tab, TwoColumnBrowseResults};
+use super::{Tab, TwoColumnBrowseResults, video_item::YouTubeListRendererWrap};
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct History {

@@ -2,9 +2,9 @@ use std::fmt::Debug;
 
 use crate::error::{Error, ExtractionError};
 use crate::model::{
+    Comment, MusicItem, YouTubeItem,
     paginator::{ContinuationEndpoint, Paginator},
     traits::FromYtItem,
-    Comment, MusicItem, YouTubeItem,
 };
 use crate::serializer::MapResult;
 
@@ -12,11 +12,11 @@ use crate::serializer::MapResult;
 use crate::model::{HistoryItem, TrackItem, VideoItem};
 
 use super::response::{
-    music_item::{map_queue_item, MusicListMapper, PlaylistPanelVideo},
     YouTubeListItem,
+    music_item::{MusicListMapper, PlaylistPanelVideo, map_queue_item},
 };
 use super::{
-    response, ClientType, MapRespCtx, MapRespOptions, MapResponse, QContinuation, RustyPipeQuery,
+    ClientType, MapRespCtx, MapRespOptions, MapResponse, QContinuation, RustyPipeQuery, response,
 };
 
 impl RustyPipeQuery {

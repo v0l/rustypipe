@@ -4,22 +4,22 @@ use crate::{
     client::response::url_endpoint::NavigationEndpoint,
     error::{Error, ExtractionError},
     model::{
+        AlbumId, ChannelId, MusicAlbum, MusicPlaylist, TrackItem, TrackType,
         paginator::{ContinuationEndpoint, Paginator},
         richtext::RichText,
-        AlbumId, ChannelId, MusicAlbum, MusicPlaylist, TrackItem, TrackType,
     },
-    serializer::{text::TextComponents, MapResult},
-    util::{self, dictionary, TryRemove, DOT_SEPARATOR},
+    serializer::{MapResult, text::TextComponents},
+    util::{self, DOT_SEPARATOR, TryRemove, dictionary},
 };
 
 use self::response::url_endpoint::MusicPageType;
 
 use super::{
+    ClientType, MapRespCtx, MapResponse, QBrowse, RustyPipeQuery,
     response::{
         self,
-        music_item::{map_album_type, map_artist_id, map_artists, MusicListMapper},
+        music_item::{MusicListMapper, map_album_type, map_artist_id, map_artists},
     },
-    ClientType, MapRespCtx, MapResponse, QBrowse, RustyPipeQuery,
 };
 
 impl RustyPipeQuery {
@@ -211,13 +211,13 @@ impl MapResponse<MusicPlaylist> for response::MusicPlaylist {
                 "no sectionListRenderer content",
             )))?;
 
-        if let Some(playlist_id) = shelf.playlist_id {
-            if playlist_id != ctx.id {
-                return Err(ExtractionError::WrongResult(format!(
-                    "got wrong playlist id {}, expected {}",
-                    playlist_id, ctx.id
-                )));
-            }
+        if let Some(playlist_id) = shelf.playlist_id
+            && playlist_id != ctx.id
+        {
+            return Err(ExtractionError::WrongResult(format!(
+                "got wrong playlist id {}, expected {}",
+                playlist_id, ctx.id
+            )));
         }
 
         let mut mapper = MusicListMapper::new(ctx.lang);

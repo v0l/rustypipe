@@ -5,12 +5,12 @@ use std::{
     io::BufReader,
 };
 
-use futures_util::{stream, StreamExt};
+use futures_util::{StreamExt, stream};
 use ordered_hash_map::OrderedHashMap;
 use path_macro::path;
 use rustypipe::{
     client::RustyPipe,
-    param::{Language, LANGUAGES},
+    param::{LANGUAGES, Language},
 };
 use serde::{Deserialize, Serialize};
 

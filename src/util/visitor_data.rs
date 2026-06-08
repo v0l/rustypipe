@@ -1,16 +1,16 @@
 use std::{
     collections::HashMap,
-    sync::{atomic::AtomicU32, Arc, RwLock},
+    sync::{Arc, RwLock, atomic::AtomicU32},
 };
 
 use once_cell::sync::Lazy;
 use rand::Rng;
 use regex::Regex;
-use reqwest::{header, Client};
+use reqwest::{Client, header};
 use time::OffsetDateTime;
 
 use crate::{
-    client::{PoToken, CONSENT_COOKIE, YOUTUBE_MUSIC_HOME_URL},
+    client::{CONSENT_COOKIE, PoToken, YOUTUBE_MUSIC_HOME_URL},
     error::{Error, ExtractionError},
     util,
 };
@@ -76,13 +76,13 @@ impl VisitorDataCache {
             .get_all(header::SET_COOKIE)
             .iter()
             .find_map(|c| {
-                if let Ok(cookie) = c.to_str() {
-                    if let Some(after) = cookie.strip_prefix("__Secure-YEC=") {
-                        return after
-                            .split_once(';')
-                            .map(|s| s.0.to_owned())
-                            .filter(|s| !s.is_empty());
-                    }
+                if let Ok(cookie) = c.to_str()
+                    && let Some(after) = cookie.strip_prefix("__Secure-YEC=")
+                {
+                    return after
+                        .split_once(';')
+                        .map(|s| s.0.to_owned())
+                        .filter(|s| !s.is_empty());
                 }
                 None
             });
@@ -180,10 +180,10 @@ impl VisitorDataCache {
     /// Get a session PO token from the cache
     pub fn get_pot(&self, visitor_data: &str) -> Option<PoToken> {
         let pots = self.inner.session_potoken.read().unwrap();
-        if let Some(entry) = pots.get(visitor_data) {
-            if entry.valid_until > OffsetDateTime::now_utc() + time::Duration::minutes(10) {
-                return Some(entry.clone());
-            }
+        if let Some(entry) = pots.get(visitor_data)
+            && entry.valid_until > OffsetDateTime::now_utc() + time::Duration::minutes(10)
+        {
+            return Some(entry.clone());
         }
         None
     }

@@ -19,12 +19,12 @@ use futures_util::stream::{self, StreamExt, TryStreamExt};
 use once_cell::sync::Lazy;
 use rand::Rng;
 use regex::Regex;
-use reqwest::{header, Client, StatusCode, Url};
+use reqwest::{Client, StatusCode, Url, header};
 use rustypipe::{
     client::{ClientType, RustyPipe},
     model::{
-        traits::{FileFormat, YtEntity},
         AudioCodec, TrackItem, VideoCodec, VideoPlayer,
+        traits::{FileFormat, YtEntity},
     },
     param::StreamFilter,
 };
@@ -40,7 +40,7 @@ use indicatif::{MultiProgress, ProgressBar, ProgressStyle};
 #[cfg(feature = "audiotag")]
 use lofty::{config::WriteOptions, picture::Picture, prelude::*, tag::Tag};
 #[cfg(feature = "audiotag")]
-use rustypipe::model::{richtext::ToPlaintext, VideoDetails, VideoPlayerDetails};
+use rustypipe::model::{VideoDetails, VideoPlayerDetails, richtext::ToPlaintext};
 #[cfg(feature = "audiotag")]
 use time::{Date, OffsetDateTime};
 
@@ -742,14 +742,14 @@ impl DownloadQuery {
         );
 
         // If the last download failed, try another client if possible
-        if let Some(failed_client) = failed_client {
-            if let Some(pos) = client_types.iter().position(|c| c == &failed_client) {
-                let p2 = pos + 1;
-                if p2 < client_types.len() {
-                    let mut v = client_types[p2..].to_vec();
-                    v.extend(&client_types[..p2]);
-                    client_types = v.into();
-                }
+        if let Some(failed_client) = failed_client
+            && let Some(pos) = client_types.iter().position(|c| c == &failed_client)
+        {
+            let p2 = pos + 1;
+            if p2 < client_types.len() {
+                let mut v = client_types[p2..].to_vec();
+                v.extend(&client_types[..p2]);
+                client_types = v.into();
             }
         }
 
@@ -842,17 +842,17 @@ impl DownloadQuery {
         )
         .await
         .map_err(|e| {
-            if let DownloadError::Http(e) = &e {
-                if e.status() == Some(StatusCode::FORBIDDEN) {
-                    // 403 errors may occur due to bad visitor data IDs
-                    if let Some(vd) = &player_data.visitor_data {
-                        q.remove_visitor_data(vd);
-                    }
-                    return DownloadError::Forbidden {
-                        client_type: player_data.client_type,
-                        visitor_data: player_data.visitor_data.clone(),
-                    };
+            if let DownloadError::Http(e) = &e
+                && e.status() == Some(StatusCode::FORBIDDEN)
+            {
+                // 403 errors may occur due to bad visitor data IDs
+                if let Some(vd) = &player_data.visitor_data {
+                    q.remove_visitor_data(vd);
                 }
+                return DownloadError::Forbidden {
+                    client_type: player_data.client_type,
+                    visitor_data: player_data.visitor_data.clone(),
+                };
             }
             e
         })?;
@@ -955,10 +955,10 @@ impl DownloadQuery {
                 .unwrap_or(details.channel.name),
         );
         tag.set_title(track.name);
-        if let Some(release_date) = extract_yt_release_date(&description, details.publish_date) {
-            if let Ok(date_str) = release_date.format(&YMD_FORMAT) {
-                tag.insert_text(ItemKey::RecordingDate, date_str);
-            }
+        if let Some(release_date) = extract_yt_release_date(&description, details.publish_date)
+            && let Ok(date_str) = release_date.format(&YMD_FORMAT)
+        {
+            tag.insert_text(ItemKey::RecordingDate, date_str);
         }
         tag.set_comment(description);
         if let Some(track_nr) = track_nr {
@@ -988,8 +988,8 @@ impl DownloadQuery {
         if let Some(thumbnail) = thumbnail {
             // Attempt to get the higher resolution, uncropped maxresdefault.jpg thumbnail if available
             let mut resp = None;
-            if thumbnail.height != thumbnail.width {
-                if let Ok(x) = self
+            if thumbnail.height != thumbnail.width
+                && let Ok(x) = self
                     .dl
                     .i
                     .http
@@ -1000,9 +1000,8 @@ impl DownloadQuery {
                     .send()
                     .await?
                     .error_for_status()
-                {
-                    resp = Some(x);
-                }
+            {
+                resp = Some(x);
             }
 
             let resp = match resp {

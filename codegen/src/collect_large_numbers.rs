@@ -6,12 +6,12 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-use futures_util::{stream, StreamExt};
+use futures_util::{StreamExt, stream};
 use once_cell::sync::Lazy;
 use path_macro::path;
 use regex::Regex;
 use rustypipe::client::{ClientType, RustyPipe, RustyPipeQuery};
-use rustypipe::param::{Language, LANGUAGES};
+use rustypipe::param::{LANGUAGES, Language};
 use serde::Deserialize;
 
 use crate::model::{Channel, ContinuationResponse};
@@ -194,20 +194,20 @@ pub fn write_samples_to_dict() {
                 x => Some(x),
             });
 
-            if let Some(f) = found_token {
-                if *f != mag {
-                    *found_token = None;
-                }
+            if let Some(f) = found_token
+                && *f != mag
+            {
+                *found_token = None;
             }
         };
 
         let mut insert_nd_token = |token: String, n: Option<u8>| {
             let found_token = found_nd_tokens.entry(token).or_insert(n);
 
-            if let Some(f) = found_token {
-                if Some(*f) != n {
-                    *found_token = None;
-                }
+            if let Some(f) = found_token
+                && Some(*f) != n
+            {
+                *found_token = None;
             }
         };
 

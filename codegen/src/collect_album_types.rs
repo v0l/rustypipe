@@ -5,7 +5,7 @@ use path_macro::path;
 use rustypipe::{
     client::{ClientType, RustyPipe, RustyPipeQuery},
     model::AlbumType,
-    param::{Language, LANGUAGES},
+    param::{LANGUAGES, Language},
 };
 use serde::{Deserialize, Serialize};
 use serde_with::rust::deserialize_ignore_any;

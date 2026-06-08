@@ -140,10 +140,10 @@ where
             buf.clear();
         }
     }
-    if !buf.is_empty() {
-        if let Ok(n) = buf.parse::<F>() {
-            numbers.push(n);
-        }
+    if !buf.is_empty()
+        && let Ok(n) = buf.parse::<F>()
+    {
+        numbers.push(n);
     }
 
     numbers

@@ -6,16 +6,16 @@ use crate::{
     client::response::{music_item::MusicListMapper, music_search::ItemSectionRendererItem},
     error::{Error, ExtractionError},
     model::{
-        paginator::{ContinuationEndpoint, Paginator},
-        traits::FromYtItem,
         AlbumItem, ArtistItem, MusicItem, MusicPlaylistItem, MusicSearchResult,
         MusicSearchSuggestion, TrackItem, UserItem,
+        paginator::{ContinuationEndpoint, Paginator},
+        traits::FromYtItem,
     },
     param::search_filter::MusicSearchFilter,
     serializer::MapResult,
 };
 
-use super::{response, ClientType, MapRespCtx, MapResponse, RustyPipeQuery};
+use super::{ClientType, MapRespCtx, MapResponse, RustyPipeQuery, response};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -264,7 +264,7 @@ mod tests {
     use rstest::rstest;
 
     use crate::{
-        client::{response, MapRespCtx, MapResponse},
+        client::{MapRespCtx, MapResponse, response},
         model::{
             AlbumItem, ArtistItem, MusicItem, MusicPlaylistItem, MusicSearchResult,
             MusicSearchSuggestion, TrackItem,

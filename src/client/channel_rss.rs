@@ -7,7 +7,7 @@ use crate::{
     util,
 };
 
-use super::{response, RustyPipeQuery};
+use super::{RustyPipeQuery, response};
 
 impl RustyPipeQuery {
     /// Get the 15 latest videos from the channel's RSS feed

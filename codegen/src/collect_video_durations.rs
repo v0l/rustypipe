@@ -5,11 +5,11 @@ use std::{
 };
 
 use anyhow::Result;
-use futures_util::{stream, StreamExt};
+use futures_util::{StreamExt, stream};
 use path_macro::path;
 use rustypipe::{
     client::{ClientType, RustyPipe, RustyPipeQuery},
-    param::{Language, LANGUAGES},
+    param::{LANGUAGES, Language},
 };
 
 use crate::{
@@ -121,10 +121,10 @@ pub fn parse_video_durations() {
                         }
 
                         let entry = words.entry(w.to_owned()).or_insert(Some(*val));
-                        if let Some(e) = entry {
-                            if e != val {
-                                *entry = None;
-                            }
+                        if let Some(e) = entry
+                            && e != val
+                        {
+                            *entry = None;
                         }
                     };
 

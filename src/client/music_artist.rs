@@ -6,22 +6,22 @@ use tracing::debug;
 
 use crate::{
     client::{
-        response::{music_item::map_album_type, url_endpoint::NavigationEndpoint},
         MapRespOptions, QContinuation,
+        response::{music_item::map_album_type, url_endpoint::NavigationEndpoint},
     },
     error::{Error, ExtractionError},
     model::{
-        paginator::Paginator, richtext::RichText, traits::FromYtItem, AlbumItem, AlbumType,
-        ArtistId, MusicArtist, MusicItem,
+        AlbumItem, AlbumType, ArtistId, MusicArtist, MusicItem, paginator::Paginator,
+        richtext::RichText, traits::FromYtItem,
     },
     param::{AlbumFilter, AlbumOrder},
-    serializer::{text::TextComponent, MapResult},
+    serializer::{MapResult, text::TextComponent},
     util::{self, ProtoBuilder},
 };
 
 use super::{
-    response::{self, music_item::MusicListMapper, url_endpoint::PageType},
     ClientType, MapRespCtx, MapResponse, QBrowse, QBrowseParams, RustyPipeQuery,
+    response::{self, music_item::MusicListMapper, url_endpoint::PageType},
 };
 
 impl RustyPipeQuery {
@@ -181,10 +181,10 @@ fn map_artist_page(
             .and_then(|pb| util::b64_decode(pb.as_bytes()).ok())
             .and_then(|pb| util::string_from_pb(pb, 3));
 
-        if let Some(share_channel_id) = share_channel_id {
-            if share_channel_id != ctx.id {
-                return Err(ExtractionError::Redirect(share_channel_id));
-            }
+        if let Some(share_channel_id) = share_channel_id
+            && share_channel_id != ctx.id
+        {
+            return Err(ExtractionError::Redirect(share_channel_id));
         }
     }
 
@@ -211,18 +211,12 @@ fn map_artist_page(
     for section in sections {
         match section {
             response::music_item::ItemSection::MusicShelfRenderer(shelf) => {
-                if tracks_playlist_id.is_none() {
-                    if let Some(ep) = shelf.bottom_endpoint {
-                        if let Some(cfg) =
-                            ep.browse_endpoint.browse_endpoint_context_supported_configs
-                        {
-                            if cfg.browse_endpoint_context_music_config.page_type
-                                == PageType::Playlist
-                            {
-                                tracks_playlist_id = Some(ep.browse_endpoint.browse_id);
-                            }
-                        }
-                    }
+                if tracks_playlist_id.is_none()
+                    && let Some(ep) = shelf.bottom_endpoint
+                    && let Some(cfg) = ep.browse_endpoint.browse_endpoint_context_supported_configs
+                    && cfg.browse_endpoint_context_music_config.page_type == PageType::Playlist
+                {
+                    tracks_playlist_id = Some(ep.browse_endpoint.browse_id);
                 }
                 mapper.album_type = AlbumType::Single;
                 mapper.map_response(shelf.contents);
@@ -234,37 +228,39 @@ fn map_artist_page(
                     if let Some(button) = h
                         .music_carousel_shelf_basic_header_renderer
                         .more_content_button
-                    {
-                        if let NavigationEndpoint::Browse {
+                        && let NavigationEndpoint::Browse {
                             browse_endpoint, ..
                         } = button.button_renderer.navigation_endpoint
+                    {
+                        // Music videos
+                        if browse_endpoint
+                            .browse_endpoint_context_supported_configs
+                            .map(|cfg| {
+                                cfg.browse_endpoint_context_music_config.page_type
+                                    == PageType::Playlist
+                            })
+                            .unwrap_or_default()
                         {
-                            // Music videos
-                            if browse_endpoint
-                                .browse_endpoint_context_supported_configs
-                                .map(|cfg| {
-                                    cfg.browse_endpoint_context_music_config.page_type
-                                        == PageType::Playlist
-                                })
-                                .unwrap_or_default()
-                            {
-                                if videos_playlist_id.is_none() {
-                                    videos_playlist_id = Some(browse_endpoint.browse_id);
-                                }
-                            } else if browse_endpoint
-                                .browse_id
-                                .starts_with(util::ARTIST_DISCOGRAPHY_PREFIX)
+                            if videos_playlist_id.is_none() {
+                                videos_playlist_id = Some(browse_endpoint.browse_id);
+                            }
+                        } else if browse_endpoint
+                            .browse_id
+                            .starts_with(util::ARTIST_DISCOGRAPHY_PREFIX)
+                        {
+                            can_fetch_more = true;
+                            extendable_albums = true;
+                        } else {
+                            // Peek at the first item to determine type
+                            if let Some(
+                                response::music_item::MusicResponseItem::MusicTwoRowItemRenderer(
+                                    item,
+                                ),
+                            ) = shelf.contents.c.first()
+                                && let Some(PageType::Album) = item.navigation_endpoint.page_type()
                             {
                                 can_fetch_more = true;
                                 extendable_albums = true;
-                            } else {
-                                // Peek at the first item to determine type
-                                if let Some(response::music_item::MusicResponseItem::MusicTwoRowItemRenderer(item)) = shelf.contents.c.first() {
-                                    if let Some(PageType::Album) = item.navigation_endpoint.page_type() {
-                                        can_fetch_more = true;
-                                        extendable_albums = true;
-                                    }
-                                }
                             }
                         }
                     }

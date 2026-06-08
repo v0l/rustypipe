@@ -1,15 +1,15 @@
 use std::collections::BTreeMap;
 
-use anyhow::{bail, Result};
-use futures_util::{stream, StreamExt};
+use anyhow::{Result, bail};
+use futures_util::{StreamExt, stream};
 use indicatif::{ProgressBar, ProgressStyle};
 use num_enum::TryFromPrimitive;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use rustypipe::client::{ClientType, RustyPipe, RustyPipeQuery};
 use rustypipe::model::{MusicItem, YouTubeItem};
-use rustypipe::param::search_filter::{ItemType, SearchFilter};
 use rustypipe::param::ChannelVideoTab;
+use rustypipe::param::search_filter::{ItemType, SearchFilter};
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 

@@ -7,20 +7,20 @@ use std::str::FromStr;
 use rstest::{fixture, rstest};
 use rustypipe::model::TrackType;
 use rustypipe::param::{AlbumOrder, LANGUAGES};
-use time::{macros::date, OffsetDateTime};
+use time::{OffsetDateTime, macros::date};
 
 use rustypipe::client::{ClientType, RustyPipe, RustyPipeQuery};
 use rustypipe::error::{Error, ExtractionError, UnavailabilityReason};
 use rustypipe::model::{
+    AlbumType, AudioCodec, AudioFormat, AudioTrackType, Channel, Frameset, MusicGenre, MusicItem,
+    UrlTarget, Verification, VideoCodec, VideoFormat, VideoId, YouTubeItem,
     paginator::{ContinuationEndpoint, Paginator},
     richtext::ToPlaintext,
     traits::{FromYtItem, YtStream},
-    AlbumType, AudioCodec, AudioFormat, AudioTrackType, Channel, Frameset, MusicGenre, MusicItem,
-    UrlTarget, Verification, VideoCodec, VideoFormat, VideoId, YouTubeItem,
 };
 use rustypipe::param::{
-    search_filter::{self, SearchFilter},
     ChannelOrder, ChannelVideoTab, Country, Language,
+    search_filter::{self, SearchFilter},
 };
 use rustypipe::validate;
 
@@ -977,7 +977,10 @@ fn assert_channel_eevblog<T>(channel: &Channel<T>) {
     assert_gteo(channel.subscriber_count, 880_000, "subscribers");
     assert!(!channel.avatar.is_empty(), "got no thumbnails");
     assert_eq!(channel.verification, Verification::Verified);
-    assert_eq!(channel.description, "The EEVblog®\nNO SCRIPT, NO FEAR, ALL OPINION\nAn off-the-cuff Video Blog about Electronics Engineering, for engineers, hobbyists, enthusiasts, hackers and Makers\nHosted by Dave Jones from Sydney Australia\n\nDONATIONS:\nStore: https://eevblog.store/\nPayPal: david@alternatezone.com\nPatreon: https://www.patreon.com/eevblog\n\nEEVblog2: http://www.youtube.com/EEVblog2\nEEVdiscover: https://www.youtube.com/channel/UCkGvUEt8iQLmq3aJIMjT2qQ\n\nEMAIL:\nAdvertising/Commercial: eevblog+business@gmail.com\nFan mail: eevblog+fan@gmail.com\nHate Mail: eevblog+hate@gmail.com\n\nI DO NOT PAID VIDEO SPONSORSHIPS, DON'T ASK!\n\nPLEASE:\nDo NOT ask for personal advice on something, post it in the EEVblog® forum.\nI read ALL email, but please don't be offended if I don't have time to reply, I get a LOT of email.\n");
+    assert_eq!(
+        channel.description,
+        "The EEVblog®\nNO SCRIPT, NO FEAR, ALL OPINION\nAn off-the-cuff Video Blog about Electronics Engineering, for engineers, hobbyists, enthusiasts, hackers and Makers\nHosted by Dave Jones from Sydney Australia\n\nDONATIONS:\nStore: https://eevblog.store/\nPayPal: david@alternatezone.com\nPatreon: https://www.patreon.com/eevblog\n\nEEVblog2: http://www.youtube.com/EEVblog2\nEEVdiscover: https://www.youtube.com/channel/UCkGvUEt8iQLmq3aJIMjT2qQ\n\nEMAIL:\nAdvertising/Commercial: eevblog+business@gmail.com\nFan mail: eevblog+fan@gmail.com\nHate Mail: eevblog+hate@gmail.com\n\nI DO NOT PAID VIDEO SPONSORSHIPS, DON'T ASK!\n\nPLEASE:\nDo NOT ask for personal advice on something, post it in the EEVblog® forum.\nI read ALL email, but please don't be offended if I don't have time to reply, I get a LOT of email.\n"
+    );
     assert!(!channel.tags.is_empty(), "got no tags");
     assert!(!channel.banner.is_empty(), "got no banners");
 }

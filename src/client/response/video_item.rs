@@ -1,6 +1,6 @@
 use serde::Deserialize;
 use serde_with::{
-    rust::deserialize_ignore_any, serde_as, DefaultOnError, DisplayFromStr, VecSkipError,
+    DefaultOnError, DisplayFromStr, VecSkipError, rust::deserialize_ignore_any, serde_as,
 };
 use time::OffsetDateTime;
 
@@ -10,10 +10,10 @@ use crate::{
     model::{Channel, ChannelItem, ChannelTag, PlaylistItem, VideoItem, YouTubeItem},
     param::Language,
     serializer::{
-        text::{AttributedText, Text, TextComponent},
         MapResult,
+        text::{AttributedText, Text, TextComponent},
     },
-    util::{self, timeago, TryRemove},
+    util::{self, TryRemove, timeago},
 };
 
 #[cfg(feature = "userdata")]

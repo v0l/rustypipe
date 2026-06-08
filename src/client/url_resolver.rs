@@ -10,8 +10,8 @@ use crate::{
 };
 
 use super::{
-    response::{self, url_endpoint::NavigationEndpoint},
     ClientType, MapRespCtx, MapResponse, RustyPipeQuery,
+    response::{self, url_endpoint::NavigationEndpoint},
 };
 
 #[derive(Debug, Serialize)]

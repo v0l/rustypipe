@@ -1,5 +1,5 @@
 use serde::Deserialize;
-use serde_with::{serde_as, DefaultOnError};
+use serde_with::{DefaultOnError, serde_as};
 
 use crate::{
     model::{TrackType, UrlTarget},
@@ -191,11 +191,7 @@ impl MusicVideoType {
     }
 
     pub fn from_is_video(is_video: bool) -> Self {
-        if is_video {
-            Self::Video
-        } else {
-            Self::Track
-        }
+        if is_video { Self::Video } else { Self::Track }
     }
 }
 

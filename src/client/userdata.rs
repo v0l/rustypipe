@@ -3,11 +3,11 @@ use std::fmt::Debug;
 use serde::Serialize;
 
 use crate::{
-    client::{response, ClientType, MapRespCtx, MapResponse, QBrowse, RustyPipeQuery},
+    client::{ClientType, MapRespCtx, MapResponse, QBrowse, RustyPipeQuery, response},
     error::{Error, ExtractionError},
     model::{
-        paginator::{ContinuationEndpoint, Paginator},
         ChannelItem, HistoryItem, Playlist, PlaylistItem, VideoItem,
+        paginator::{ContinuationEndpoint, Paginator},
     },
     serializer::MapResult,
 };

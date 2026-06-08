@@ -10,7 +10,7 @@ use oxc_ast::ast::{
     VariableDeclarator,
 };
 use oxc_semantic::{NodeId, SemanticBuilder};
-use oxc_span::{GetSpan, SourceType, SPAN};
+use oxc_span::{GetSpan, SPAN, SourceType};
 use oxc_str::Ident;
 use regex::Regex;
 

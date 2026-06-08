@@ -221,10 +221,10 @@ impl From<serde_json::Error> for ExtractionError {
 
 impl From<reqwest::Error> for Error {
     fn from(value: reqwest::Error) -> Self {
-        if value.is_status() {
-            if let Some(status) = value.status() {
-                return Self::HttpStatus(status.as_u16(), Cow::default());
-            }
+        if value.is_status()
+            && let Some(status) = value.status()
+        {
+            return Self::HttpStatus(status.as_u16(), Cow::default());
         }
         Self::Http(value.to_string().into())
     }
