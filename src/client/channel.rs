@@ -37,7 +37,7 @@ enum ChannelTab {
     Shorts,
     #[serde(rename = "EgdzdHJlYW1z8gYECgJ6AA%3D%3D")]
     Live,
-    #[serde(rename = "EglwbGF5bGlzdHMgAQ%3D%3D")]
+    #[serde(rename = "EglwbGF5bGlzdHPyBgQKAkIA")]
     Playlists,
     #[serde(rename = "EgZzZWFyY2jyBgQKAloA")]
     Search,
@@ -629,14 +629,24 @@ fn order_ctoken(
     let mut pb_tab_order = ProtoBuilder::new();
     pb_tab_order.string(1, target_id);
 
-    match order {
-        ChannelOrder::Latest => pb_tab_order.varint(3, 4),
-        ChannelOrder::Popular => pb_tab_order.varint(3, 2),
-        ChannelOrder::Oldest => pb_tab_order.varint(3, 5),
-    }
+    let order_id = if tab == ChannelVideoTab::Live {
+        match order {
+            ChannelOrder::Latest => 12,
+            ChannelOrder::Popular => 14,
+            ChannelOrder::Oldest => 13,
+        }
+    } else {
+        match order {
+            ChannelOrder::Latest => 4,
+            ChannelOrder::Popular => 2,
+            ChannelOrder::Oldest => 5,
+        }
+    };
+    pb_tab_order.varint(3, order_id);
 
     let mut pb_tab = ProtoBuilder::new();
-    pb_tab.embedded(8, pb_tab_order);
+    let otabid = if tab == ChannelVideoTab::Shorts { 7 } else { 8 };
+    pb_tab.embedded(otabid, pb_tab_order);
 
     let mut pb_3 = ProtoBuilder::new();
     pb_3.embedded(tab.order_ctoken_id(), pb_tab);
@@ -715,7 +725,7 @@ mod tests {
     #[case::livestreams("livestreams", "UC2DjFE7Xf11URZqWBigcVOQ")]
     #[case::pageheader("shorts_20240129_pageheader", "UCh8gHdtzO2tXd593_bjErWg")]
     #[case::pageheader2("videos_20240324_pageheader2", "UC2DjFE7Xf11URZqWBigcVOQ")]
-    #[case::lockup("shorts_20240910_lockup", "UCh8gHdtzO2tXd593_bjErWg")]
+    #[case::s20260606("shorts_20260606", "UCh8gHdtzO2tXd593_bjErWg")]
     fn map_channel_videos(#[case] name: &str, #[case] id: &str) {
         let json_path = path!(*TESTFILES / "channel" / format!("channel_{name}.json"));
         let json_file = File::open(json_path).unwrap();
@@ -809,7 +819,7 @@ mod tests {
             ChannelOrder::Popular,
             "\n$6461d7c8-0000-2040-87aa-089e0827e420",
         );
-        assert_eq!(videos_popular_token, "4qmFsgJgEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaRDhnWXdHaTU2TEJJbUNpUTJORFl4WkRkak9DMHdNREF3TFRJd05EQXRPRGRoWVMwd09EbGxNRGd5TjJVME1qQVlBaUFD");
+        assert_eq!(videos_popular_token, "4qmFsgJgEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaRDhnWXdHaTU2TEVJcUNpWUtKRFkwTmpGa04yTTRMVEF3TURBdE1qQTBNQzA0TjJGaExUQTRPV1V3T0RJM1pUUXlNQmdD");
 
         let shorts_popular_token = order_ctoken(
             channel_id,
@@ -817,7 +827,7 @@ mod tests {
             ChannelOrder::Popular,
             "\n$64679ffb-0000-26b3-a1bd-582429d2c794",
         );
-        assert_eq!(shorts_popular_token, "4qmFsgJkEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaSDhnWXVHaXhTS2hJbUNpUTJORFkzT1dabVlpMHdNREF3TFRJMllqTXRZVEZpWkMwMU9ESTBNamxrTW1NM09UUWdBZyUzRCUzRA%3D%3D");
+        assert_eq!(shorts_popular_token, "4qmFsgJgEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaRDhnWXdHaTVTTERvcUNpWUtKRFkwTmpjNVptWmlMVEF3TURBdE1qWmlNeTFoTVdKa0xUVTRNalF5T1dReVl6YzVOQmdD");
 
         let live_popular_token = order_ctoken(
             channel_id,
@@ -825,7 +835,7 @@ mod tests {
             ChannelOrder::Popular,
             "\n$64693069-0000-2a1e-8c7d-582429bd5ba8",
         );
-        assert_eq!(live_popular_token, "4qmFsgJkEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaSDhnWXVHaXh5S2hJbUNpUTJORFk1TXpBMk9TMHdNREF3TFRKaE1XVXRPR00zWkMwMU9ESTBNamxpWkRWaVlUZ29EZyUzRCUzRA%3D%3D");
+        assert_eq!(live_popular_token, "4qmFsgJgEhhVQ1h1cVNCbEhBRTZYdy15ZUpBMFR1bncaRDhnWXdHaTV5TEVJcUNpWUtKRFkwTmprek1EWTVMVEF3TURBdE1tRXhaUzA0WXpka0xUVTRNalF5T1dKa05XSmhPQmdP");
     }
 
     #[test]

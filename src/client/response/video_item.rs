@@ -6,6 +6,7 @@ use time::OffsetDateTime;
 
 use super::{ChannelBadge, ContentImage, ContinuationItemRenderer, PhMetadataView, Thumbnails};
 use crate::{
+    client::response::ThumbnailViewModelWrap,
     model::{Channel, ChannelItem, ChannelTag, PlaylistItem, VideoItem, YouTubeItem},
     param::Language,
     serializer::{
@@ -152,7 +153,7 @@ pub(crate) struct ReelItemRenderer {
 pub(crate) struct ShortsLockupViewModel {
     /// `shorts-shelf-item-[video_id]`
     pub entity_id: String,
-    pub thumbnail: Thumbnails,
+    pub thumbnail_view_model: ThumbnailViewModelWrap,
     pub overlay_metadata: ShortsOverlayMetadata,
 }
 
@@ -593,7 +594,7 @@ impl<T> YouTubeListMapper<T> {
                 id: video_id.to_owned(),
                 name: video.overlay_metadata.primary_text,
                 duration: None,
-                thumbnail: video.thumbnail.into(),
+                thumbnail: video.thumbnail_view_model.thumbnail_view_model.image.into(),
                 channel: self.channel.clone(),
                 publish_date: None,
                 publish_date_txt: None,
@@ -731,11 +732,7 @@ impl<T> YouTubeListMapper<T> {
                     video_count: tn
                         .overlays
                         .first()
-                        .and_then(|ol| {
-                            ol.thumbnail_bottom_overlay_view_model
-                                .badges
-                                .first()
-                        })
+                        .and_then(|ol| ol.thumbnail_bottom_overlay_view_model.badges.first())
                         .and_then(|badge| {
                             util::parse_numeric(&badge.thumbnail_badge_view_model.text).ok()
                         }),
@@ -780,11 +777,7 @@ impl<T> YouTubeListMapper<T> {
                     duration: tn
                         .overlays
                         .first()
-                        .and_then(|ol| {
-                            ol.thumbnail_bottom_overlay_view_model
-                                .badges
-                                .first()
-                        })
+                        .and_then(|ol| ol.thumbnail_bottom_overlay_view_model.badges.first())
                         .and_then(|badge| {
                             util::parse_video_length(&badge.thumbnail_badge_view_model.text)
                         }),
