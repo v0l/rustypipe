@@ -6,11 +6,44 @@ MusicArtist(
   id: "UC7cl4MmM6ZZ2TcFyMk_b4pg",
   name: "Unheilig",
   header_image: "[header_image]",
-  description: Some("Unheilig is a German band that draws from a variety of influences, including various pop and electronic styles as well as heavier, nihilistic hard rock. The band was founded in Aachen in 1999 and principally consisted of singer Bernd Heinrich \"Der Graf\" along with various musical partners. He was accompanied for live shows by musicians Christoph \"Licky\" Termühlen, Henning Verlage, and Martin \"Potti\" Potthoff. The group\'s debut, Phosphor, came out in 2000.\n\nFrom Wikipedia (https://en.wikipedia.org/wiki/Unheilig) under Creative Commons Attribution CC-BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/legalcode)"),
+  description: Some(RichText([
+    Text(
+      text: "Unheilig is a German band that draws from a variety of influences, including various pop and electronic styles as well as heavier, nihilistic hard rock. The band was founded in Aachen in 1999 and principally consisted of singer Bernd Heinrich \"Der Graf\" along with various musical partners. He was accompanied for live shows by musicians Christoph \"Licky\" Termühlen, Henning Verlage, and Martin \"Potti\" Potthoff. The group\'s debut, Phosphor, came out in 2000.\n\nFrom Wikipedia (",
+    ),
+    Web(
+      text: "https://en.wikipedia.org/wiki/Unheilig",
+      url: "https://en.wikipedia.org/wiki/Unheilig",
+    ),
+    Text(
+      text: ") under Creative Commons Attribution CC-BY-SA 3.0 (",
+    ),
+    Web(
+      text: "http://creativecommons.org/licenses/b...",
+      url: "http://creativecommons.org/licenses/by-sa/3.0/legalcode",
+    ),
+    Text(
+      text: ")",
+    ),
+  ])),
   wikipedia_url: Some("https://en.wikipedia.org/wiki/Unheilig"),
   subscriber_count: "[subscriber_count]",
   tracks: "[tracks]",
   albums: [
+    AlbumItem(
+      id: "MPREb_1JuLCYHeosk",
+      name: "Daheim (aus \"Sing meinen Song, Vol. 13\")",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "Unheilig",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: single,
+      year: Some(2026),
+      by_va: false,
+    ),
     AlbumItem(
       id: "MPREb_43NWLzXChnh",
       name: "Grosse Freiheit (Digital Version)",
@@ -42,23 +75,8 @@ MusicArtist(
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_HrCgErOdgCv",
-      name: "Freiheit",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "Unheilig",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: album,
-      year: Some(2004),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_Md2aZrjaqHX",
-      name: "Stille Winternacht",
+      id: "MPREb_DtCKVZvtq1l",
+      name: "Wunderschön",
       cover: "[cover]",
       artists: [
         ArtistId(
@@ -68,12 +86,12 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: single,
-      year: Some(2021),
+      year: Some(2025),
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_OW1GOBZ64ap",
-      name: "Hallo Leben",
+      id: "MPREb_OlxywkPH5Cx",
+      name: "Grosse Freiheit - Trabanten",
       cover: "[cover]",
       artists: [
         ArtistId(
@@ -82,23 +100,8 @@ MusicArtist(
         ),
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: single,
-      year: Some(2018),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_Oq0WKqNwSVY",
-      name: "Das 2. Gebot",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "Unheilig",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: album,
-      year: Some(2003),
+      album_type: ep,
+      year: Some(2025),
       by_va: false,
     ),
     AlbumItem(
@@ -132,21 +135,6 @@ MusicArtist(
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_U9HLD8nF7H5",
-      name: "Der Himmel über mir",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "Unheilig",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: single,
-      year: Some(2017),
-      by_va: false,
-    ),
-    AlbumItem(
       id: "MPREb_UA3c5UyVGYs",
       name: "Geboren um zu leben",
       cover: "[cover]",
@@ -159,21 +147,6 @@ MusicArtist(
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: single,
       year: Some(2025),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_V0FEmw2pj2u",
-      name: "Sonnentag",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "Unheilig",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: single,
-      year: Some(2017),
       by_va: false,
     ),
     AlbumItem(
@@ -192,8 +165,8 @@ MusicArtist(
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_Yj49s4xy7fM",
-      name: "Lichtermeer",
+      id: "MPREb_XuW5H9DKT56",
+      name: "Spiegel",
       cover: "[cover]",
       artists: [
         ArtistId(
@@ -203,7 +176,37 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: single,
-      year: Some(2021),
+      year: Some(2026),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_YvqaenO7Dla",
+      name: "Liebe ist meine Rebellion (aus \"Sing meinen Song, Vol. 13\")",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "Unheilig",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: single,
+      year: Some(2026),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_eiFXDhywo02",
+      name: "Unheilig bei Sing meinen Song, Vol. 13",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "Unheilig",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: album,
+      year: Some(2026),
       by_va: false,
     ),
     AlbumItem(
@@ -222,38 +225,8 @@ MusicArtist(
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_kW2NAMSZElX",
-      name: "Glück auf das Leben",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "Unheilig",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: single,
-      year: Some(2015),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_n1H3JiFyGkv",
-      name: "Mein Berg (EP)",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "Unheilig",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: ep,
-      year: Some(2015),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_ohcGTZrqKPZ",
-      name: "Zelluloid",
+      id: "MPREb_jjPQOsOQ8QZ",
+      name: "LIEBE GLAUBE MONSTER",
       cover: "[cover]",
       artists: [
         ArtistId(
@@ -263,12 +236,12 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: album,
-      year: Some(2004),
+      year: Some(2026),
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_pWpeXxATZYb",
-      name: "Wir sind alle wie eins",
+      id: "MPREb_kdwfwLyS6nA",
+      name: "Wieder zurück",
       cover: "[cover]",
       artists: [
         ArtistId(
@@ -278,12 +251,12 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: single,
-      year: Some(2014),
+      year: Some(2025),
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_saXgTKNPaSu",
-      name: "Zeit zu gehen",
+      id: "MPREb_lc7LosT11ss",
+      name: "Mein Löwe",
       cover: "[cover]",
       artists: [
         ArtistId(
@@ -293,7 +266,52 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: single,
-      year: Some(2014),
+      year: Some(2025),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_mTcn5nWuRkb",
+      name: "Mein Löwe (Piano Version)",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "Unheilig",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: single,
+      year: Some(2025),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_mXbHmZRZadz",
+      name: "Deine Liebe (aus \"Sing meinen Song, Vol. 13\")",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "Unheilig",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: single,
+      year: Some(2026),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_n7fZUkiI1FD",
+      name: "Grosse Freiheit (15 Jahre Jubiläumsedition)",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "Unheilig",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: album,
+      year: Some(2025),
       by_va: false,
     ),
     AlbumItem(

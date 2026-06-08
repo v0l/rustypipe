@@ -5,23 +5,23 @@ expression: track
 TrackDetails(
   track: TrackItem(
     id: "1eekOcpx_iQ",
-    name: "NCT 127 \'Highway to Heaven\' NEO CITY Tour Film ver.",
+    name: "Highway to Heaven",
     duration: Some(202),
     cover: "[cover]",
     artists: [
       ArtistId(
-        id: Some("UCk2E0dbAyEJWnrN2bbQOcbg"),
+        id: Some("UCjqYTQjO-JG-8vLlt6-4iyQ"),
         name: "NCT 127",
       ),
     ],
-    artist_id: Some("UCk2E0dbAyEJWnrN2bbQOcbg"),
+    artist_id: Some("UCjqYTQjO-JG-8vLlt6-4iyQ"),
     album: None,
     view_count: "[view_count]",
-    track_type: video,
+    track_type: episode,
     track_nr: None,
     by_va: false,
     unavailable: false,
   ),
-  lyrics_id: None,
-  related_id: None,
+  lyrics_id: Some("MPLYt_1nqptVr0glb"),
+  related_id: Some("MPTRt_1nqptVr0glb"),
 )

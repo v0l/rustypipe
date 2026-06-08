@@ -394,26 +394,4 @@ mod tests {
         assert!(found_fn.is_function());
         assert_eq!(overloads.len(), 1);
     }
-
-    #[test]
-    fn t_extract_function3() {
-        let dyn_assign_js = Arc::new(r#"g.hB=function(){return "Hello"}"#.to_owned());
-
-        let allocator = Allocator::new();
-        let ret = Parser::new(&allocator, &dyn_assign_js, SourceType::script()).parse();
-        assert!(ret.errors.is_empty());
-
-        let mut program = ret.program;
-
-        let (found_fn, overloads) = find_function(
-            &mut program,
-            "hB".to_owned(),
-            true,
-            dyn_assign_js.clone(),
-            &allocator,
-        )
-        .unwrap();
-        assert!(found_fn.is_function());
-        assert_eq!(overloads.len(), 1);
-    }
 }

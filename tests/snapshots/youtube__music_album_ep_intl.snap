@@ -1,5 +1,6 @@
 ---
 source: tests/youtube.rs
+assertion_line: 1593
 expression: album
 ---
 MusicAlbum(
@@ -18,6 +19,7 @@ MusicAlbum(
   album_type: ep,
   year: Some(2016),
   by_va: false,
+  track_count: 5,
   tracks: [
     TrackItem(
       id: "aGd3VKSOTxY",
@@ -39,6 +41,7 @@ MusicAlbum(
       track_type: track,
       track_nr: Some(1),
       by_va: false,
+      unavailable: false,
     ),
     TrackItem(
       id: "Jz-26iiDuYs",
@@ -60,6 +63,7 @@ MusicAlbum(
       track_type: track,
       track_nr: Some(2),
       by_va: false,
+      unavailable: false,
     ),
     TrackItem(
       id: "Bu26uFtpt58",
@@ -81,6 +85,7 @@ MusicAlbum(
       track_type: track,
       track_nr: Some(3),
       by_va: false,
+      unavailable: false,
     ),
     TrackItem(
       id: "RgwNqqiVqdY",
@@ -102,6 +107,7 @@ MusicAlbum(
       track_type: track,
       track_nr: Some(4),
       by_va: false,
+      unavailable: false,
     ),
     TrackItem(
       id: "2TuOh30XbCI",
@@ -123,6 +129,7 @@ MusicAlbum(
       track_type: track,
       track_nr: Some(5),
       by_va: false,
+      unavailable: false,
     ),
   ],
   variants: [],

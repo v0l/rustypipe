@@ -12,6 +12,21 @@ MusicArtist(
   tracks: "[tracks]",
   albums: [
     AlbumItem(
+      id: "MPREb_1JuLCYHeosk",
+      name: "[name]",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "[name]",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: single,
+      year: Some(2026),
+      by_va: false,
+    ),
+    AlbumItem(
       id: "MPREb_43NWLzXChnh",
       name: "[name]",
       cover: "[cover]",
@@ -42,7 +57,22 @@ MusicArtist(
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_6PEkIQE7sWY",
+      id: "MPREb_DtCKVZvtq1l",
+      name: "[name]",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "[name]",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: single,
+      year: Some(2025),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_OlxywkPH5Cx",
       name: "[name]",
       cover: "[cover]",
       artists: [
@@ -53,67 +83,7 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: ep,
-      year: Some(2008),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_Md2aZrjaqHX",
-      name: "[name]",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "[name]",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: single,
-      year: Some(2021),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_OW1GOBZ64ap",
-      name: "[name]",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "[name]",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: single,
-      year: Some(2018),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_QEClJsuO9xM",
-      name: "[name]",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "[name]",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: single,
-      year: Some(2012),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_QyGCcLWExXj",
-      name: "[name]",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "[name]",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: single,
-      year: Some(2014),
+      year: Some(2025),
       by_va: false,
     ),
     AlbumItem(
@@ -147,7 +117,7 @@ MusicArtist(
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_U9HLD8nF7H5",
+      id: "MPREb_UA3c5UyVGYs",
       name: "[name]",
       cover: "[cover]",
       artists: [
@@ -158,22 +128,7 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: single,
-      year: Some(2017),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_V0FEmw2pj2u",
-      name: "[name]",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "[name]",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: single,
-      year: Some(2017),
+      year: Some(2025),
       by_va: false,
     ),
     AlbumItem(
@@ -192,7 +147,7 @@ MusicArtist(
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_Yj49s4xy7fM",
+      id: "MPREb_XuW5H9DKT56",
       name: "[name]",
       cover: "[cover]",
       artists: [
@@ -203,7 +158,37 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: single,
-      year: Some(2021),
+      year: Some(2026),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_YvqaenO7Dla",
+      name: "[name]",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "[name]",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: single,
+      year: Some(2026),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_eiFXDhywo02",
+      name: "[name]",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "[name]",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: album,
+      year: Some(2026),
       by_va: false,
     ),
     AlbumItem(
@@ -222,7 +207,22 @@ MusicArtist(
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_kW2NAMSZElX",
+      id: "MPREb_jjPQOsOQ8QZ",
+      name: "[name]",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "[name]",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: album,
+      year: Some(2026),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_kdwfwLyS6nA",
       name: "[name]",
       cover: "[cover]",
       artists: [
@@ -233,26 +233,11 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: single,
-      year: Some(2015),
+      year: Some(2025),
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_n1H3JiFyGkv",
-      name: "[name]",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "[name]",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: ep,
-      year: Some(2015),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_pWpeXxATZYb",
+      id: "MPREb_lc7LosT11ss",
       name: "[name]",
       cover: "[cover]",
       artists: [
@@ -263,26 +248,11 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: single,
-      year: Some(2014),
+      year: Some(2025),
       by_va: false,
     ),
     AlbumItem(
-      id: "MPREb_rHhaDLqalbT",
-      name: "[name]",
-      cover: "[cover]",
-      artists: [
-        ArtistId(
-          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-          name: "[name]",
-        ),
-      ],
-      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
-      album_type: ep,
-      year: Some(2010),
-      by_va: false,
-    ),
-    AlbumItem(
-      id: "MPREb_saXgTKNPaSu",
+      id: "MPREb_mTcn5nWuRkb",
       name: "[name]",
       cover: "[cover]",
       artists: [
@@ -293,7 +263,37 @@ MusicArtist(
       ],
       artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
       album_type: single,
-      year: Some(2014),
+      year: Some(2025),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_mXbHmZRZadz",
+      name: "[name]",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "[name]",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: single,
+      year: Some(2026),
+      by_va: false,
+    ),
+    AlbumItem(
+      id: "MPREb_n7fZUkiI1FD",
+      name: "[name]",
+      cover: "[cover]",
+      artists: [
+        ArtistId(
+          id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+          name: "[name]",
+        ),
+      ],
+      artist_id: Some("UC7cl4MmM6ZZ2TcFyMk_b4pg"),
+      album_type: album,
+      year: Some(2025),
       by_va: false,
     ),
     AlbumItem(
