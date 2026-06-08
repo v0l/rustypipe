@@ -702,6 +702,7 @@ pub(crate) struct ThumbnailViewModelWrap {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ImageViewOl {
     pub image: Thumbnails,
+    #[serde(default)]
     #[serde_as(as = "VecSkipError<_>")]
     pub overlays: Vec<ImageViewOverlay>,
 }
@@ -709,6 +710,7 @@ pub(crate) struct ImageViewOl {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ImageViewOverlay {
+    #[serde(alias = "thumbnailOverlayBadgeViewModel")]
     pub thumbnail_bottom_overlay_view_model: ThumbnailBottomOverlayViewModel,
 }
 
@@ -716,6 +718,7 @@ pub(crate) struct ImageViewOverlay {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ThumbnailBottomOverlayViewModel {
+    #[serde(alias = "thumbnailBadges")]
     #[serde_as(as = "VecSkipError<_>")]
     pub badges: Vec<ThumbnailBadges>,
 }

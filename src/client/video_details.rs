@@ -200,7 +200,7 @@ impl MapResponse<VideoDetails> for response::VideoDetails {
                 }
             };
 
-        let comment_count = comment_count_section.and_then(|s| {
+        let mut comment_count = comment_count_section.and_then(|s| {
             util::parse_large_numstr_or_warn::<u64>(
                 &s.comments_entry_point_header_renderer.comment_count,
                 ctx.lang,
@@ -289,19 +289,15 @@ impl MapResponse<VideoDetails> for response::VideoDetails {
             })
             .unwrap_or_default();
 
-        let mut engagement_panels = self.engagement_panels;
-        warnings.append(&mut engagement_panels.warnings);
-
         let mut chapter_panel = None;
         let mut comment_panel = None;
-        engagement_panels.c.into_iter().for_each(|panel| match panel.engagement_panel_section_list_renderer {
+        self.engagement_panels.into_iter().for_each(|panel| match panel.engagement_panel_section_list_renderer {
             response::video_details::EngagementPanelRenderer::EngagementPanelMacroMarkersDescriptionChapters { content } => {
                 chapter_panel = Some(content);
             },
             response::video_details::EngagementPanelRenderer::EngagementPanelCommentsSection { header } => {
                 comment_panel = Some(header);
             },
-            response::video_details::EngagementPanelRenderer::None => {},
         });
 
         let chapters = chapter_panel
@@ -323,6 +319,17 @@ impl MapResponse<VideoDetails> for response::VideoDetails {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
+
+        if comment_count.is_none() {
+            comment_count = comment_panel
+                .as_ref()
+                .and_then(|p| {
+                    p.engagement_panel_title_header_renderer
+                        .contextual_info
+                        .as_deref()
+                })
+                .and_then(|p| util::parse_large_numstr_or_warn(p, ctx.lang, &mut warnings));
+        }
 
         let latest_comments_ctoken = comment_panel.and_then(|comments| {
             let mut items = comments
@@ -681,6 +688,7 @@ mod tests {
     #[case::ab_no_recommends("20221011_rec_isr", "nFDBxBUfE74")]
     #[case::ab_new_likes("20231103_likes", "ZeerrnuLi5E")]
     #[case::mix("20241109_mix", "XuM2onMGvTI")]
+    #[case::title_panel("20260603_title_panel", "ZeerrnuLi5E")]
     fn map_video_details(#[case] name: &str, #[case] id: &str) {
         let json_path = path!(*TESTFILES / "video_details" / format!("video_details_{name}.json"));
         let json_file = File::open(json_path).unwrap();

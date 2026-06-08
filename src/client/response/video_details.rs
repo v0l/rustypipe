@@ -22,6 +22,7 @@ use super::{
 */
 
 /// Video details response
+#[serde_as]
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct VideoDetails {
@@ -30,7 +31,8 @@ pub(crate) struct VideoDetails {
     /// Video ID
     pub current_video_endpoint: Option<CurrentVideoEndpoint>,
     /// Video chapters + comment section
-    pub engagement_panels: MapResult<Vec<EngagementPanel>>,
+    #[serde_as(as = "VecSkipError<_>")]
+    pub engagement_panels: Vec<EngagementPanel>,
     pub response_context: ResponseContext,
 }
 
@@ -364,14 +366,6 @@ pub(crate) enum EngagementPanelRenderer {
     /// Comment section (contains no comments, but the
     /// continuation tokens for fetching top/latest comments)
     EngagementPanelCommentsSection { header: CommentItemSectionHeader },
-    /// Ignored items:
-    /// - `engagement-panel-ads`
-    /// - `engagement-panel-structured-description`
-    ///   (Description already included in `VideoSecondaryInfoRenderer`)
-    /// - `engagement-panel-searchable-transcript`
-    ///   (basically video subtitles in a different format)
-    #[serde(other, deserialize_with = "deserialize_ignore_any")]
-    None,
 }
 
 /// Chapter markers
@@ -430,6 +424,8 @@ pub(crate) struct CommentItemSectionHeader {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CommentItemSectionHeaderRenderer {
+    #[serde_as(as = "Option<Text>")]
+    pub contextual_info: Option<String>,
     pub menu: CommentItemSectionHeaderMenu,
 }
 
