@@ -27,7 +27,7 @@ use serde::{Deserialize, Serialize};
 use time::{OffsetDateTime, macros::format_description};
 use tracing::error;
 
-use crate::{deobfuscate::DeobfData, param::Language, util};
+use crate::{param::Language, util};
 
 pub(crate) const DEFAULT_REPORT_DIR: &str = "rustypipe_reports";
 
@@ -49,9 +49,9 @@ pub struct Report<'a> {
     /// Detailed error/warning messages
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub msgs: Vec<String>,
-    /// Deobfuscation data (only for player requests)
+    /// Deobfuscation JS URL (only for player requests)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub deobf_data: Option<DeobfData>,
+    pub deobf_js_url: Option<String>,
     /// HTTP request data
     pub http_request: HTTPRequest<'a>,
 }

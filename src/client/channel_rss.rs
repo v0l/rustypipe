@@ -50,7 +50,7 @@ impl RustyPipeQuery {
                         operation: "channel_rss",
                         error: Some(e.to_string()),
                         msgs: Vec::new(),
-                        deobf_data: None,
+                        deobf_js_url: None,
                         http_request: crate::report::HTTPRequest {
                             url: &url,
                             method: "GET",

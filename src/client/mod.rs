@@ -39,6 +39,7 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 use reqwest::{Client, ClientBuilder, Request, RequestBuilder, Response, StatusCode, header};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde_with::{DefaultOnError, serde_as};
 use sha1::{Digest, Sha1};
 use time::{OffsetDateTime, UtcOffset};
 use tokio::sync::RwLock as AsyncRwLock;
@@ -572,13 +573,18 @@ struct CacheHolder {
     auth_cookie: RwLock<Option<AuthCookie>>,
 }
 
+#[serde_as]
 #[derive(Default, Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 struct CacheData {
+    #[serde_as(as = "DefaultOnError")]
     clients: HashMap<ClientType, CacheEntry<ClientData>>,
+    #[serde_as(as = "DefaultOnError")]
     deobf: CacheEntry<DeobfData>,
+    #[serde_as(as = "DefaultOnError")]
     #[serde(skip_serializing_if = "Option::is_none")]
     oauth_token: Option<OauthToken>,
+    #[serde_as(as = "DefaultOnError")]
     #[serde(skip_serializing_if = "Option::is_none")]
     auth_cookie: Option<AuthCookie>,
 }
@@ -2563,7 +2569,7 @@ impl RustyPipeQuery {
                 operation: &format!("{operation}({id})"),
                 error,
                 msgs,
-                deobf_data: ctx_src.deobf.cloned(),
+                deobf_js_url: ctx_src.deobf.as_ref().map(|d| d.js_url.to_owned()),
                 http_request: crate::report::HTTPRequest {
                     url: request.url().as_str(),
                     method: request.method().as_str(),

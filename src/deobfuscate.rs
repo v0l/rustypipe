@@ -43,7 +43,7 @@ impl DeobfData {
                 operation: "extract_deobf",
                 error: Some(e.to_string()),
                 msgs: vec![],
-                deobf_data: None,
+                deobf_js_url: None,
                 http_request: crate::report::HTTPRequest {
                     url: &js_url,
                     method: "GET",
