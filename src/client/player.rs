@@ -193,7 +193,7 @@ impl RustyPipeQuery {
         }
         let video_id = video_id.as_ref();
 
-        let (deobf, player_po) = tokio::try_join!(
+        let (deobf, player_po, visitor_data) = tokio::try_join!(
             async {
                 if client_type.needs_deobf() {
                     Ok::<_, Error>(Some(self.client.get_deobf_data().await?))
@@ -207,7 +207,14 @@ impl RustyPipeQuery {
                 } else {
                     Ok(PlayerPoToken::default())
                 }
-            }
+            },
+            async {
+                if client_type.needs_visitor_data() {
+                    Ok::<_, Error>(Some(self.get_visitor_data(false).await?))
+                } else {
+                    Ok(None)
+                }
+            },
         )?;
 
         let playback_context = deobf.as_ref().map(|deobf| QPlaybackContext {
@@ -232,7 +239,10 @@ impl RustyPipeQuery {
             "player",
             &request_body,
             MapRespOptions {
-                visitor_data: player_po.visitor_data.as_deref(),
+                visitor_data: player_po
+                    .visitor_data
+                    .as_deref()
+                    .or(visitor_data.as_deref()),
                 deobf: deobf.as_ref(),
                 unlocalized: true,
                 session_po_token: player_po.session_po_token,

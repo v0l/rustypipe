@@ -103,7 +103,11 @@ impl ClientType {
     }
 
     fn needs_deobf(self) -> bool {
-        !matches!(self, ClientType::Ios)
+        self.is_web() || self == ClientType::Tv
+    }
+
+    fn needs_visitor_data(self) -> bool {
+        self == ClientType::Tv
     }
 
     fn needs_po_token(self) -> bool {
@@ -136,6 +140,8 @@ struct ClientInfo<'a> {
     #[serde(skip_serializing_if = "str::is_empty")]
     client_screen: &'a str,
     #[serde(skip_serializing_if = "str::is_empty")]
+    device_make: &'a str,
+    #[serde(skip_serializing_if = "str::is_empty")]
     device_model: &'a str,
     #[serde(skip_serializing_if = "str::is_empty")]
     os_name: &'a str,
@@ -159,6 +165,7 @@ impl Default for ClientInfo<'_> {
             client_name: "",
             client_version: Cow::default(),
             client_screen: "",
+            device_make: "",
             device_model: "",
             os_name: "",
             os_version: "",
@@ -1989,7 +1996,11 @@ impl RustyPipeQuery {
                     client_version: self.client.get_client_version(ctype).await,
                     client_screen: "WATCH",
                     platform: "TV",
+                    device_make: "Samsung",
                     device_model: "SmartTV",
+                    os_name: "Tizen",
+                    os_version: "5.0",
+                    original_url: "https://www.youtube.com/tv",
                     visitor_data,
                     hl,
                     gl,

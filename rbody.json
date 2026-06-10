@@ -1,0 +1,33 @@
+{
+    "videoId": "83C3TZ4Zm_o",
+    "context": {
+        "client": {
+            "hl": "de",
+            "gl": "DE",
+            "deviceMake": "Samsung",
+            "deviceModel": "SmartTV",
+            "visitorData": "CgtTT3hKd0FIZVVOOCjdoqfRBjIKCgJERRIEEgAgMGLfAgrcAjE5LllUPW9PQUdYdlRSblFFYk1oR3Q4clpLSVVlVWtkR1UyemU1VDd6aWJRRmpsVGtSbFhhd3M2dVJjaWdFbE5MZmpxYkdFdlpDcDhKVjdGWDNacFZMQ1lnaFRHdGdNSVRuS0ZKa2ZQckxwT19vTmlQYjNUMEpobmN6NmRFRnQ3SWZtVVJzZjEzWkh4Z2QxZVhtb04yUHRMM2ZsS1FtQmJNakluRDJxc3hMQWtZeXhJWUo4d1RhQl9vV21hV0cxRTYtSUI5TUFMWGdpS0hCeVc1VDhQUUdack1SN3JzN2UtZnVYbTBMVGUwZEJyeWF4SjBxOWJfQnlyQnZ6UTZHYUE1WW0tT28ta19DbHc0bUxWSnlnOGFLdHQ1OG5wV1k5T3RDbGRLMU5XMGNLWkRBRk9mOVZZUjViWnNKX3p0TWE4Q1VrUTdkdmY3cEV2Z2hXMnRpY0RRN3hfeEtXQQ%3D%3D",
+            "clientName": "TVHTML5",
+            "clientVersion": "7.20260609.06.00",
+            "osName": "Tizen",
+            "osVersion": "5.0",
+            "originalUrl": "https://www.youtube.com/tv",
+            "platform": "TV",
+            "clientFormFactor": "UNKNOWN_FORM_FACTOR",
+            "webpSupport": false,
+            "timeZone": "Europe/Berlin",
+            "clientScreen": "WATCH"
+        },
+        "user": { "lockedSafetyMode": false },
+        "request": {
+            "useSsl": true,
+            "internalExperimentFlags": []
+        }
+    },
+    "playbackContext": {
+        "contentPlaybackContext": {
+            "referer": "https://www.youtube.com/tv#/watch?v=83C3TZ4Zm_o&list=RD83C3TZ4Zm_o",
+            "signatureTimestamp": 20612
+        }
+    }
+}

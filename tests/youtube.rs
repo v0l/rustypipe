@@ -30,7 +30,7 @@ use rustypipe::validate;
 // #[case::desktop(ClientType::Desktop)] TODO: add SABR support
 #[case::tv(ClientType::Tv)]
 #[case::mobile(ClientType::Mobile)]
-#[case::android_vr(ClientType::AndroidVr)] // Removed since it requires Android device attestation
+#[case::android_vr(ClientType::AndroidVr)]
 #[case::ios(ClientType::Ios)]
 #[tokio::test]
 #[ignore]
