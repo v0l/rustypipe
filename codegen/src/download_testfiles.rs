@@ -193,6 +193,7 @@ async fn playlist() {
         ("long", "PL5dDx681T4bR7ZF1IuWzOv1omlRbE7PiJ"),
         ("nomusic", "PL1J-6JOckZtE_P9Xx8D3b2O6w0idhuKBe"),
         ("live", "UULVvqRdlKsE5Q8mf8YXbdIJLw"),
+        ("featuring", "PLLsua0MU5Y8JZZaDko8Ewv95Tv98A36ee"),
     ] {
         let json_path = path!(*TESTFILES_DIR / "playlist" / format!("playlist_{name}.json"));
         if json_path.exists() {
@@ -229,6 +230,7 @@ async fn video_details() {
         ("chapters", "nFDBxBUfE74"),
         ("live", "86YLFOog4GM"),
         ("agegate", "HRKu0cvrr_o"),
+        ("featuring", "Y8JFxS1HlDo"),
     ] {
         let json_path =
             path!(*TESTFILES_DIR / "video_details" / format!("video_details_{name}.json"));

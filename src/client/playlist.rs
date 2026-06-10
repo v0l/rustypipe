@@ -59,14 +59,8 @@ impl MapResponse<Playlist> for response::Playlist {
                 "sectionListRenderer empty",
             )))?
             .item_section_renderer
-            .contents
-            .into_iter()
-            .next()
-            .ok_or(ExtractionError::InvalidData(Cow::Borrowed(
-                "itemSectionRenderer empty",
-            )))?
-            .playlist_video_list_renderer
             .contents;
+        // dbg!(&ci.warnings);
 
         let mut mapper = response::YouTubeListMapper::<VideoItem>::new(ctx.lang);
         mapper.map_response(video_items);
@@ -258,6 +252,8 @@ mod tests {
     #[case::live("live", "UULVvqRdlKsE5Q8mf8YXbdIJLw")]
     #[case::pageheader("20241011_pageheader", "PLT2w2oBf1TZKyvY_M6JsASs73m-wjLzH5")]
     #[case::cmdexecutor("20250316_cmdexecutor", "PLbZIPy20-1pN7mqjckepWF78ndb6ci_qi")]
+    #[case::featuring("featuring", "PLLsua0MU5Y8JZZaDko8Ewv95Tv98A36ee")]
+    #[case::noplrenderer("20260610_noplrenderer", "PLbZIPy20-1pN7mqjckepWF78ndb6ci_qi")]
     fn map_playlist_data(#[case] name: &str, #[case] id: &str) {
         let json_path = path!(*TESTFILES / "playlist" / format!("playlist_{name}.json"));
         let json_file = File::open(json_path).unwrap();

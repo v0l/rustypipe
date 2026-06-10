@@ -145,34 +145,34 @@ struct RichTextRun {
 /// at the moment. It consists of the full text and an array of ranges describing
 /// the links.
 #[serde_as]
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AttributedText {
-    content: String,
+    pub content: String,
     #[serde(default)]
     #[serde_as(as = "VecSkipError<_>")]
-    command_runs: Vec<CommandRun>,
+    pub command_runs: Vec<CommandRun>,
     #[serde(default)]
     #[serde_as(as = "VecSkipError<_>")]
     style_runs: Vec<StyleRun>,
     #[serde(default)]
     #[serde_as(as = "VecSkipError<_>")]
-    attachment_runs: Vec<AttachmentRun>,
+    pub attachment_runs: Vec<AttachmentRun>,
 }
 
 #[serde_as]
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct CommandRun {
+pub(crate) struct CommandRun {
     start_index: usize,
     length: usize,
-    on_tap: OnTap,
+    pub on_tap: OnTap,
     #[serde(default)]
     #[serde_as(as = "DefaultOnError<_>")]
     on_tap_options: Option<AttributedTextOnTapOptions>,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct StyleRun {
     start_index: usize,
@@ -185,7 +185,7 @@ struct StyleRun {
     strikethrough: Strikethrough,
 }
 
-#[derive(Default, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 enum WeightLabel {
     FontWeightMedium,
@@ -194,7 +194,7 @@ enum WeightLabel {
     FontWeightNormal,
 }
 
-#[derive(Default, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 enum Strikethrough {
     LineStyleSingle,
@@ -203,13 +203,13 @@ enum Strikethrough {
     None,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct AttributedTextOnTapOptions {
     accessibility_info: AccessibilityInfo,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct AccessibilityInfo {
     accessibility_label: String,

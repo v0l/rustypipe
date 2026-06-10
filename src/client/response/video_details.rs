@@ -3,9 +3,12 @@
 use serde::Deserialize;
 use serde_with::{DefaultOnError, VecSkipError, rust::deserialize_ignore_any, serde_as};
 
-use crate::serializer::{
-    MapResult,
-    text::{AccessibilityText, AttributedText, Text, TextComponent, TextComponents},
+use crate::{
+    client::response::video_item::DialogNavigationEndpoint,
+    serializer::{
+        MapResult,
+        text::{AccessibilityText, AttributedText, Text, TextComponents},
+    },
 };
 
 use super::{
@@ -226,8 +229,13 @@ pub(crate) struct VideoOwner {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct VideoOwnerRenderer {
-    pub title: TextComponent,
-    pub thumbnail: Thumbnails,
+    #[serde(alias = "attributedTitle")]
+    #[serde_as(as = "Text")]
+    pub title: String,
+    /// Channel avatar (single channel)
+    pub thumbnail: Option<Thumbnails>,
+    /// Channel avatar (featuring channels)
+    pub navigation_endpoint: DialogNavigationEndpoint,
     #[serde_as(as = "Option<Text>")]
     pub subscriber_count_text: Option<String>,
     #[serde(default)]

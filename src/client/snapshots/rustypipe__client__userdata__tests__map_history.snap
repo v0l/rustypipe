@@ -1,5 +1,5 @@
 ---
-source: src/client/history.rs
+source: src/client/userdata.rs
 expression: map_res.c
 ---
 Paginator(
@@ -45,6 +45,7 @@ Paginator(
           verification: none,
           subscriber_count: None,
         )),
+        channels_feat: [],
         publish_date: None,
         publish_date_txt: None,
         view_count: Some(15),
@@ -96,6 +97,7 @@ Paginator(
           verification: verified,
           subscriber_count: None,
         )),
+        channels_feat: [],
         publish_date: None,
         publish_date_txt: None,
         view_count: Some(23907328),
@@ -147,6 +149,7 @@ Paginator(
           verification: verified,
           subscriber_count: None,
         )),
+        channels_feat: [],
         publish_date: None,
         publish_date_txt: None,
         view_count: Some(390010),
@@ -198,6 +201,7 @@ Paginator(
           verification: verified,
           subscriber_count: None,
         )),
+        channels_feat: [],
         publish_date: None,
         publish_date_txt: None,
         view_count: Some(6491367),
@@ -249,6 +253,7 @@ Paginator(
           verification: verified,
           subscriber_count: None,
         )),
+        channels_feat: [],
         publish_date: None,
         publish_date_txt: None,
         view_count: Some(132844),

@@ -153,6 +153,7 @@ mod tests {
     #[case::default("default")]
     #[case::playlists("playlists")]
     #[case::empty("empty")]
+    #[case::featuring("featuring")]
     #[case::ab3_channel_handles("20221121_AB3_channel_handles")]
     fn t_map_search(#[case] name: &str) {
         let json_path = path!(*TESTFILES / "search" / format!("{name}.json"));

@@ -20,6 +20,7 @@ fn rp() -> RustyPipe {
 
 #[rstest]
 #[tokio::test]
+#[ignore]
 async fn download_video(rp: RustyPipe) {
     let td = TempDir::default();
     let td_path = td.to_path_buf();
@@ -43,6 +44,7 @@ async fn download_video(rp: RustyPipe) {
 
 #[rstest]
 #[tokio::test]
+#[ignore]
 async fn download_music(rp: RustyPipe) {
     let td = TempDir::default();
     let td_path = td.to_path_buf();

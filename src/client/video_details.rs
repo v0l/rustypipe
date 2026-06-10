@@ -195,7 +195,7 @@ impl MapResponse<VideoDetails> for response::VideoDetails {
                 }
                 _ => {
                     return Err(ExtractionError::InvalidData(
-                        "could not find primary_info".into(),
+                        format!("could not find primary_info; warnings: {:?}", warnings).into(),
                     ));
                 }
             };
@@ -246,26 +246,9 @@ impl MapResponse<VideoDetails> for response::VideoDetails {
             }
             _ => {
                 return Err(ExtractionError::InvalidData(
-                    "could not find secondary_info".into(),
+                    format!("could not find secondary_info; warning: {:?}", warnings).into(),
                 ));
             }
-        };
-
-        let (channel_id, channel_name) = match owner.title {
-            crate::serializer::text::TextComponent::Browse {
-                text,
-                page_type,
-                browse_id,
-                ..
-            } => match page_type {
-                response::url_endpoint::PageType::Channel => (browse_id, text),
-                _ => {
-                    return Err(ExtractionError::InvalidData(
-                        "invalid channel link type".into(),
-                    ));
-                }
-            },
-            _ => return Err(ExtractionError::InvalidData("invalid channel link".into())),
         };
 
         let visitor_data = self
@@ -342,20 +325,39 @@ impl MapResponse<VideoDetails> for response::VideoDetails {
                 .and_then(|c| c.service_endpoint.into_token())
         });
 
-        Ok(MapResult {
-            c: VideoDetails {
-                id: video_id,
-                name: title,
-                description,
-                channel: ChannelTag {
-                    id: channel_id,
-                    name: channel_name,
-                    avatar: owner.thumbnail.into(),
+        let (channel, channels_feat) = match owner.navigation_endpoint {
+            response::video_item::DialogNavigationEndpoint::Browse { browse_endpoint } => (
+                ChannelTag {
+                    id: browse_endpoint.browse_id,
+                    name: owner.title,
+                    avatar: owner.thumbnail.map(|tn| tn.into()).unwrap_or_default(),
                     verification: owner.badges.into(),
                     subscriber_count: owner.subscriber_count_text.and_then(|txt| {
                         util::parse_large_numstr_or_warn(&txt, ctx.lang, &mut warnings)
                     }),
                 },
+                Vec::new(),
+            ),
+            response::video_item::DialogNavigationEndpoint::ShowDialog {
+                show_dialog_command,
+            } => {
+                if let Some(r) = show_dialog_command.map(ctx.lang, &mut warnings) {
+                    r
+                } else {
+                    return Err(ExtractionError::InvalidData(
+                        format!("no valid featured channel item; warnings: {:?}", warnings).into(),
+                    ));
+                }
+            }
+        };
+
+        Ok(MapResult {
+            c: VideoDetails {
+                id: video_id,
+                name: title,
+                description,
+                channel,
+                channels_feat,
                 view_count,
                 like_count,
                 publish_date,
@@ -689,6 +691,8 @@ mod tests {
     #[case::ab_new_likes("20231103_likes", "ZeerrnuLi5E")]
     #[case::mix("20241109_mix", "XuM2onMGvTI")]
     #[case::title_panel("20260603_title_panel", "ZeerrnuLi5E")]
+    #[case::lockup_avatar("20260608_lockup_avatar", "mpwfjhmyEzw")]
+    #[case::featuring("featuring", "Y8JFxS1HlDo")]
     fn map_video_details(#[case] name: &str, #[case] id: &str) {
         let json_path = path!(*TESTFILES / "video_details" / format!("video_details_{name}.json"));
         let json_file = File::open(json_path).unwrap();

@@ -376,17 +376,35 @@ impl NavigationEndpoint {
             } => Some(browse_endpoint.browse_id).filter(|_| {
                 browse_endpoint
                     .browse_endpoint_context_supported_configs
-                    .map(|c| c.browse_endpoint_context_music_config.page_type == PageType::Playlist)
-                    .unwrap_or_default()
+                    .is_some_and(|c| {
+                        c.browse_endpoint_context_music_config.page_type == PageType::Playlist
+                    })
                     || command_metadata
-                        .map(|c| c.web_command_metadata.web_page_type == PageType::Playlist)
-                        .unwrap_or_default()
+                        .is_some_and(|c| c.web_command_metadata.web_page_type == PageType::Playlist)
             }),
             NavigationEndpoint::Url { .. } => None,
             NavigationEndpoint::WatchPlaylist {
                 watch_playlist_endpoint,
             } => Some(watch_playlist_endpoint.playlist_id),
             NavigationEndpoint::CreatePlaylist { .. } => None,
+        }
+    }
+
+    pub(crate) fn into_channel_id(self) -> Option<String> {
+        match self {
+            NavigationEndpoint::Browse {
+                browse_endpoint,
+                command_metadata,
+            } => Some(browse_endpoint.browse_id).filter(|_| {
+                browse_endpoint
+                    .browse_endpoint_context_supported_configs
+                    .is_some_and(|c| {
+                        c.browse_endpoint_context_music_config.page_type == PageType::Channel
+                    })
+                    || command_metadata
+                        .is_some_and(|c| c.web_command_metadata.web_page_type == PageType::Channel)
+            }),
+            _ => None,
         }
     }
 }

@@ -66,6 +66,7 @@ use serde::{
 };
 use serde_with::{DisplayFromStr, VecSkipError, serde_as};
 
+use crate::client::response::url_endpoint::OnTapWrap;
 use crate::error::ExtractionError;
 use crate::serializer::text::{AttributedText, Text, TextComponent};
 use crate::serializer::{MapResult, VecSkipErrorWrap};
@@ -142,13 +143,16 @@ pub(crate) struct Thumbnails {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Thumbnail {
     pub url: String,
+    #[serde(default)]
     pub width: u32,
+    #[serde(default)]
     pub height: u32,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ContinuationItemRenderer {
+    #[serde(alias = "continuationCommand")]
     pub continuation_endpoint: ContinuationEndpoint,
 }
 
@@ -156,7 +160,14 @@ pub(crate) struct ContinuationItemRenderer {
 #[serde(untagged)]
 pub(crate) enum ContinuationEndpoint {
     ContinuationCommand(ContinuationCommandWrap),
+    InnertubeCommand(ContinuationInnertubeCommand),
     CommandExecutorCommand(CommandExecutorCommandWrap),
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ContinuationInnertubeCommand {
+    pub innertube_command: ContinuationCommandWrap,
 }
 
 #[derive(Debug, Deserialize)]
@@ -189,6 +200,7 @@ impl ContinuationEndpoint {
     pub fn into_token(self) -> Option<String> {
         match self {
             Self::ContinuationCommand(cmd) => Some(cmd.continuation_command.token),
+            Self::InnertubeCommand(cmd) => Some(cmd.innertube_command.continuation_command.token),
             Self::CommandExecutorCommand(cmd) => cmd
                 .command_executor_command
                 .commands
@@ -731,3 +743,9 @@ pub(crate) struct ThumbnailBadges {
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct Empty {}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarRendererContext {
+    pub command_context: Option<OnTapWrap>,
+}

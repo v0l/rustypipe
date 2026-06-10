@@ -233,7 +233,6 @@ pub(crate) enum Primaries {
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[allow(clippy::enum_variant_names)]
 pub(crate) enum DrmTrackType {
     DrmTrackTypeAudio,
     DrmTrackTypeSd,

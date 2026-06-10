@@ -1,7 +1,10 @@
 use serde::Deserialize;
 use serde_with::{DefaultOnError, VecSkipError, serde_as};
 
-use crate::serializer::text::{AttributedText, Text, TextComponents};
+use crate::{
+    client::response::AvatarRendererContext,
+    serializer::text::{AttributedText, Text, TextComponents},
+};
 
 use super::{
     ContentsRenderer, SectionList, Tab,
@@ -9,7 +12,6 @@ use super::{
         Button, ItemSection, MusicContentsRenderer, MusicItemMenuEntry, MusicMicroformat,
         MusicThumbnailRenderer,
     },
-    url_endpoint::OnTapWrap,
 };
 
 /// Response model for YouTube Music playlists and albums
@@ -153,11 +155,5 @@ pub(crate) struct AvatarStackViewModel {
     // pub avatars: Vec<AvatarViewModel>,
     #[serde_as(as = "AttributedText")]
     pub text: String,
-    pub renderer_context: AvatarStackRendererContext,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct AvatarStackRendererContext {
-    pub command_context: Option<OnTapWrap>,
+    pub renderer_context: AvatarRendererContext,
 }

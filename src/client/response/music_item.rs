@@ -92,7 +92,6 @@ pub(crate) struct MusicCardShelf {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[allow(clippy::enum_variant_names)]
 pub(crate) enum MusicResponseItem {
     MusicResponsiveListItemRenderer(ListMusicItem),
     MusicTwoRowItemRenderer(CoverMusicItem),
@@ -351,7 +350,6 @@ pub(crate) struct MusicContinuation {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[allow(clippy::enum_variant_names)]
 pub(crate) enum ContinuationContents {
     #[serde(alias = "musicPlaylistShelfContinuation")]
     MusicShelfContinuation(MusicShelf),

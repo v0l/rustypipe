@@ -31,7 +31,6 @@ pub(crate) struct Contents {
     pub tabbed_search_results_renderer: ContentsRenderer<Tab<SectionList<ItemSection>>>,
 }
 
-#[allow(clippy::enum_variant_names)]
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum ItemSection {

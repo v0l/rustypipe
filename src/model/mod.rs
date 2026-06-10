@@ -652,6 +652,8 @@ pub struct VideoDetails {
     pub description: RichText,
     /// Channel of the video
     pub channel: ChannelTag,
+    /// Additional channels featured by the video
+    pub channels_feat: Vec<ChannelTag>,
     /// Number of views / current viewers in case of a livestream.
     pub view_count: u64,
     /// Number of likes
@@ -942,6 +944,8 @@ pub struct VideoItem {
     pub thumbnail: Vec<Thumbnail>,
     /// Channel of the video
     pub channel: Option<ChannelTag>,
+    /// Additional channels featured by the video
+    pub channels_feat: Vec<ChannelTag>,
     /// Video publishing date.
     ///
     /// [`None`] if the date could not be parsed.

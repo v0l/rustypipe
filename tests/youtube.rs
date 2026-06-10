@@ -403,7 +403,8 @@ async fn get_playlist(
     rp: RustyPipe,
     unlocalized: bool,
 ) {
-    let playlist = rp.query().playlist(id).await.unwrap();
+    let playlist = rp.query().report().playlist(id).await.unwrap();
+    dbg!(&playlist.videos.ctoken);
 
     assert_eq!(playlist.id, id);
     if unlocalized {
@@ -1277,7 +1278,7 @@ async fn search(rp: RustyPipe, unlocalized: bool) {
         assert_eq!(result.corrected_query.as_deref(), Some("arduino"));
     }
 
-    assert_next(result.items, rp.query(), 5, 2, true).await;
+    assert_next(result.items, rp.query(), 15, 2, true).await;
 }
 
 #[rstest]

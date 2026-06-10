@@ -1,0 +1,818 @@
+---
+source: src/client/video_details.rs
+expression: map_res.c
+---
+VideoDetails(
+  id: "Y8JFxS1HlDo",
+  name: "IVE 아이브 \'LOVE DIVE\' MV",
+  description: RichText([
+    Text(
+      text: "IVE Twitter\n: ",
+    ),
+    Web(
+      text: "Twitter: ivestarship",
+      url: "https://twitter.com/IVEstarship",
+    ),
+    Text(
+      text: "\n: ",
+    ),
+    Web(
+      text: "Twitter: ive_twt",
+      url: "https://twitter.com/IVE_twt",
+    ),
+    Text(
+      text: "\n: ",
+    ),
+    Web(
+      text: "Twitter: ivestarship_jp",
+      url: "https://twitter.com/IVEstarship_JP",
+    ),
+    Text(
+      text: "\nIVE Instagram : ",
+    ),
+    Web(
+      text: "Instagram: ivestarship",
+      url: "https://instagram.com/IVEstarship",
+    ),
+    Text(
+      text: "\nIVE Facebook: ",
+    ),
+    Web(
+      text: "https://fb.me/IVEstarship",
+      url: "https://fb.me/IVEstarship",
+    ),
+    Text(
+      text: " \nIVE Fancafe: ",
+    ),
+    Web(
+      text: "https://cafe.daum.net/IVEstarship",
+      url: "https://cafe.daum.net/IVEstarship",
+    ),
+    Text(
+      text: "\nIVE TikTok: ",
+    ),
+    Web(
+      text: "TikTok: ive.official",
+      url: "https://www.tiktok.com/@IVE.official",
+    ),
+    Text(
+      text: "\nIVE Weibo: ",
+    ),
+    Web(
+      text: "https://weibo.com/ivestarship",
+      url: "https://weibo.com/ivestarship",
+    ),
+    Text(
+      text: "\n\n",
+    ),
+    Text(
+      text: "#IVE",
+    ),
+    Text(
+      text: " ",
+    ),
+    Text(
+      text: "#아이브",
+    ),
+    Text(
+      text: " ",
+    ),
+    Text(
+      text: "#アイヴ",
+    ),
+    Text(
+      text: " ",
+    ),
+  ]),
+  channel: ChannelTag(
+    id: "UCYDmx2Sfpnaxg488yBpZIGg",
+    name: "STARSHIP",
+    avatar: [
+      Thumbnail(
+        url: "https://yt3.ggpht.com/k6p06Jx1N1ItWTjYjdDhDPadzWvIRFPdbqqtM-81QuHF9bzqCj4yy_ZVc40AaFsRvtjwd7ex=s88-c-k-c0x00ffffff-no-rj",
+        width: 0,
+        height: 0,
+      ),
+    ],
+    verification: verified,
+    subscriber_count: Some(6710000),
+  ),
+  channels_feat: [
+    ChannelTag(
+      id: "UC-Fnix71vRP64WXeo0ikd0Q",
+      name: "IVE",
+      avatar: [
+        Thumbnail(
+          url: "https://yt3.ggpht.com/_CyiM1Ob0gRzu4d3Y4-l1vJTyZSRld8OR7oJ9PmtLNdDMtN0koRRs_asLpIEsSGmKAwEKK_CTqs=s88-c-k-c0x00ffffff-no-rj",
+          width: 0,
+          height: 0,
+        ),
+      ],
+      verification: artist,
+      subscriber_count: Some(5100000),
+    ),
+  ],
+  view_count: 332689461,
+  like_count: Some(2915442),
+  publish_date: "[date]",
+  publish_date_txt: Some("Apr 5, 2022"),
+  is_live: false,
+  is_ccommons: false,
+  chapters: [],
+  recommended: Paginator(
+    count: None,
+    items: [
+      VideoItem(
+        id: "bMhDJ0S0OBA",
+        name: "ILLIT (아일릿) ‘It’s Me’ Official MV",
+        duration: Some(147),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/bMhDJ0S0OBA/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLAtAhnbpfc8C2EVPyTUhEjZb5FFuA",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/bMhDJ0S0OBA/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD9WJBg-WLUhFPbc02kXW_iwfgbiA",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: Some(ChannelTag(
+          id: "UC3IZKseVpdzPSBaWxBxundA",
+          name: "HYBE LABELS",
+          avatar: [
+            Thumbnail(
+              url: "https://yt3.ggpht.com/ytc/AIdro_l8g0yRFG8xoe_qeqk8Ki9UFy36cB2IjZEWZWz0h7gl-t0=s68-c-k-c0x00ffffff-no-rj",
+              width: 0,
+              height: 0,
+            ),
+          ],
+          verification: verified,
+          subscriber_count: Some(81400000),
+        )),
+        channels_feat: [
+          ChannelTag(
+            id: "UCEpFoWeCMCo5z3EvWaz6hQQ",
+            name: "ILLIT",
+            avatar: [
+              Thumbnail(
+                url: "https://yt3.ggpht.com/omgJ9l8hONzRjRJAApTi_6GG-Ok-uV8Qy3g1QIeDKFTlQQ2GjmNowhBpb3MVOYQBukSXy2vCHg=s88-c-k-c0x00ffffff-no-rj",
+                width: 0,
+                height: 0,
+              ),
+            ],
+            verification: artist,
+            subscriber_count: Some(4540000),
+          ),
+        ],
+        publish_date: "[date]",
+        publish_date_txt: Some("1 month ago"),
+        view_count: Some(55000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "qiPDrzVLxlA",
+        name: "FULL Reddit Story That Will Leave You Shocked 😱",
+        duration: Some(2715),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/qiPDrzVLxlA/hqdefault.jpg?sqp=-oaymwE1CKgBEF5IVfKriqkDKAgBFQAAiEIYAXABwAEG8AEB-AHOBYACgAqKAgwIABABGFkgSihlMA8=&rs=AOn4CLANVRkzDUA_yx5NMRiNXALcsTArlA",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/qiPDrzVLxlA/hqdefault.jpg?sqp=-oaymwE2CNACELwBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgBzgWAAoAKigIMCAAQARhZIEooZTAP&rs=AOn4CLD0KMh2iCpHcG_ABZImoZrO0diN8Q",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("3 weeks ago"),
+        view_count: Some(182000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "F0B7HDiY-10",
+        name: "IVE 아이브 \'After LIKE\' MV",
+        duration: Some(181),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/F0B7HDiY-10/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLDz394RZUiNTr12axPChFC20Wr0dw",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/F0B7HDiY-10/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBgPegPpVIRxUyC4-YSWfTf6kCoFg",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: Some(ChannelTag(
+          id: "UCYDmx2Sfpnaxg488yBpZIGg",
+          name: "STARSHIP",
+          avatar: [
+            Thumbnail(
+              url: "https://yt3.ggpht.com/k6p06Jx1N1ItWTjYjdDhDPadzWvIRFPdbqqtM-81QuHF9bzqCj4yy_ZVc40AaFsRvtjwd7ex=s68-c-k-c0x00ffffff-no-rj",
+              width: 0,
+              height: 0,
+            ),
+          ],
+          verification: verified,
+          subscriber_count: Some(6710000),
+        )),
+        channels_feat: [
+          ChannelTag(
+            id: "UC-Fnix71vRP64WXeo0ikd0Q",
+            name: "IVE",
+            avatar: [
+              Thumbnail(
+                url: "https://yt3.ggpht.com/_CyiM1Ob0gRzu4d3Y4-l1vJTyZSRld8OR7oJ9PmtLNdDMtN0koRRs_asLpIEsSGmKAwEKK_CTqs=s88-c-k-c0x00ffffff-no-rj",
+                width: 0,
+                height: 0,
+              ),
+            ],
+            verification: artist,
+            subscriber_count: Some(5100000),
+          ),
+        ],
+        publish_date: "[date]",
+        publish_date_txt: Some("3 years ago"),
+        view_count: Some(359000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "Bx0JhRXWGRo",
+        name: "🌈 NAIL ART STORYTIME TIKTOK✨Regal Nails, POV @Brianna Mizura || Tiktok Part 18",
+        duration: Some(1915),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/Bx0JhRXWGRo/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLDTTYeV_Vc71V4NFyxudTLVbU_Cig",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/Bx0JhRXWGRo/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAFrjlMGTFJyzI7vCsdMss56upCvA",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("3 years ago"),
+        view_count: Some(241000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "hBL--UFW1YE",
+        name: "Top 10 Best Voice Kids Germany Blind Auditions That Broke the Internet!",
+        duration: Some(1364),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/hBL--UFW1YE/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLBT5T6NtIXduYjyW7azpxwIJdqDaw",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/hBL--UFW1YE/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC4k-77zyNuEncuidnMQKO9vHinyQ",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("2 months ago"),
+        view_count: Some(124000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "vWJjb6AqAI4",
+        name: "| IVE PLAYLIST | 아이브 플레이리스트",
+        duration: Some(4318),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/vWJjb6AqAI4/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLD3kV6HAtXkg3jZ_rT8RJCgJ7N4yQ",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/vWJjb6AqAI4/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDnaOJKmfdZNILk84f0VnW07yk4pQ",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("3 months ago"),
+        view_count: Some(301000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "AO4ICxki0vk",
+        name: "I\'m too Short, But It\'s Cute",
+        duration: Some(1632),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/AO4ICxki0vk/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLBY0wuBhv9X5AYD2eLOLNyyZhy3zA",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/AO4ICxki0vk/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAPH94gIC902J0TjNhvraMSwTxWaA",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("9 months ago"),
+        view_count: Some(22000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "QAnHt7DRyX0",
+        name: "LiDiRo reagiert auf Shorts #599 #lidiro #shorts",
+        duration: Some(908),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/QAnHt7DRyX0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLCzS5WyWjIM9G3TMDseLJnDJ9jayA",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/QAnHt7DRyX0/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA4xvQWvhhlb5RYcFRLVBcBnrkZHg",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("1 month ago"),
+        view_count: Some(171000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "Gnn4GRSzRXI",
+        name: "LE SSERAFIM (르세라핌) \'BOOMPALA\' OFFICIAL PERFORMANCE FILM",
+        duration: Some(178),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/Gnn4GRSzRXI/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLDcFptELrW4JDERGs5ZvrrcTzPXgg",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/Gnn4GRSzRXI/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA2KQggaxsiw3YNy8IzE8Woghuw1w",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: Some(ChannelTag(
+          id: "UC3IZKseVpdzPSBaWxBxundA",
+          name: "HYBE LABELS",
+          avatar: [
+            Thumbnail(
+              url: "https://yt3.ggpht.com/ytc/AIdro_l8g0yRFG8xoe_qeqk8Ki9UFy36cB2IjZEWZWz0h7gl-t0=s68-c-k-c0x00ffffff-no-rj",
+              width: 0,
+              height: 0,
+            ),
+          ],
+          verification: verified,
+          subscriber_count: Some(81400000),
+        )),
+        channels_feat: [
+          ChannelTag(
+            id: "UCs-QBT4qkj_YiQw1ZntDO3g",
+            name: "LE SSERAFIM",
+            avatar: [
+              Thumbnail(
+                url: "https://yt3.ggpht.com/nR0oJ7FTLOQZQkQejg1k4Cki6Nz5ohOtN_2rWlED43DXOa8iNAQlWL1ytaUAbL4YQTtHmCtjs3s=s88-c-k-c0x00ffffff-no-rj",
+                width: 0,
+                height: 0,
+              ),
+            ],
+            verification: artist,
+            subscriber_count: Some(7520000),
+          ),
+        ],
+        publish_date: "[date]",
+        publish_date_txt: Some("2 weeks ago"),
+        view_count: Some(9600000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "g36q0ZLvygQ",
+        name: "IVE 아이브 \'REBEL HEART\' MV",
+        duration: Some(193),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/g36q0ZLvygQ/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLAke8YBaH16hGapUqQr_CmN7bWDZA",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/g36q0ZLvygQ/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDJlCzTy_rHwrn8NaGz9QOQ8_nBKw",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: Some(ChannelTag(
+          id: "UCYDmx2Sfpnaxg488yBpZIGg",
+          name: "STARSHIP",
+          avatar: [
+            Thumbnail(
+              url: "https://yt3.ggpht.com/k6p06Jx1N1ItWTjYjdDhDPadzWvIRFPdbqqtM-81QuHF9bzqCj4yy_ZVc40AaFsRvtjwd7ex=s68-c-k-c0x00ffffff-no-rj",
+              width: 0,
+              height: 0,
+            ),
+          ],
+          verification: verified,
+          subscriber_count: Some(6710000),
+        )),
+        channels_feat: [
+          ChannelTag(
+            id: "UC-Fnix71vRP64WXeo0ikd0Q",
+            name: "IVE",
+            avatar: [
+              Thumbnail(
+                url: "https://yt3.ggpht.com/_CyiM1Ob0gRzu4d3Y4-l1vJTyZSRld8OR7oJ9PmtLNdDMtN0koRRs_asLpIEsSGmKAwEKK_CTqs=s88-c-k-c0x00ffffff-no-rj",
+                width: 0,
+                height: 0,
+              ),
+            ],
+            verification: artist,
+            subscriber_count: Some(5100000),
+          ),
+        ],
+        publish_date: "[date]",
+        publish_date_txt: Some("1 year ago"),
+        view_count: Some(68000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "6ZUIwj3FgUY",
+        name: "IVE 아이브 \'I AM\' MV",
+        duration: Some(185),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/6ZUIwj3FgUY/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLAO5wAXryRECJH6253QkYIgRMpW7w",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/6ZUIwj3FgUY/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBThVgtwL4v-dPhdB_JuA_PRARufQ",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: Some(ChannelTag(
+          id: "UCYDmx2Sfpnaxg488yBpZIGg",
+          name: "STARSHIP",
+          avatar: [
+            Thumbnail(
+              url: "https://yt3.ggpht.com/k6p06Jx1N1ItWTjYjdDhDPadzWvIRFPdbqqtM-81QuHF9bzqCj4yy_ZVc40AaFsRvtjwd7ex=s68-c-k-c0x00ffffff-no-rj",
+              width: 0,
+              height: 0,
+            ),
+          ],
+          verification: verified,
+          subscriber_count: Some(6710000),
+        )),
+        channels_feat: [
+          ChannelTag(
+            id: "UC-Fnix71vRP64WXeo0ikd0Q",
+            name: "IVE",
+            avatar: [
+              Thumbnail(
+                url: "https://yt3.ggpht.com/_CyiM1Ob0gRzu4d3Y4-l1vJTyZSRld8OR7oJ9PmtLNdDMtN0koRRs_asLpIEsSGmKAwEKK_CTqs=s88-c-k-c0x00ffffff-no-rj",
+                width: 0,
+                height: 0,
+              ),
+            ],
+            verification: artist,
+            subscriber_count: Some(5100000),
+          ),
+        ],
+        publish_date: "[date]",
+        publish_date_txt: Some("3 years ago"),
+        view_count: Some(387000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "x3eqqoZPV_E",
+        name: "BABYMONSTER - \'춤 (CHOOM)\' M/V",
+        duration: Some(205),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/x3eqqoZPV_E/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLBzpz704_LQZK5gNI7sE-sAXAnutg",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/x3eqqoZPV_E/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBi7T3smxSQqFokFZRibBAfvKsOoQ",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("1 month ago"),
+        view_count: Some(145000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "3yValBh_ZMU",
+        name: "Playlist de Ive ",
+        duration: Some(2498),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/3yValBh_ZMU/hqdefault.jpg?sqp=-oaymwE1CKgBEF5IVfKriqkDKAgBFQAAiEIYAXABwAEG8AEB-AH-CYAC0AWKAgwIABABGGUgZShlMA8=&rs=AOn4CLBsaWwVu16WXhrp8vSAZJkGk6qvRQ",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/3yValBh_ZMU/hqdefault.jpg?sqp=-oaymwE2CNACELwBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhlIGUoZTAP&rs=AOn4CLB3cOuQzo0GorourSIzEwA7AsiiXQ",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("1 month ago"),
+        view_count: Some(24000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "DE8plY_cBD4",
+        name: "| IVE PLAYLIST | 컴백 아이브 플레이리스트",
+        duration: Some(2180),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/DE8plY_cBD4/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLBF-pIWOaX2Gj3q5_GPuoldTDco7Q",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/DE8plY_cBD4/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCEm05tPfmcyPn0zOcy7lPGutR1rA",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("1 year ago"),
+        view_count: Some(283000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "a1vHjBy85TU",
+        name: "CORTIS (코르티스) \'REDRED\' Conceptual Performance Film",
+        duration: Some(168),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/a1vHjBy85TU/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLA2bTJLRMc9dSLXecAEOfI97D_wWQ",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/a1vHjBy85TU/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDq-fkaYSTvNQ54InlMpZglFPFKRQ",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: Some(ChannelTag(
+          id: "UC3IZKseVpdzPSBaWxBxundA",
+          name: "HYBE LABELS",
+          avatar: [
+            Thumbnail(
+              url: "https://yt3.ggpht.com/ytc/AIdro_l8g0yRFG8xoe_qeqk8Ki9UFy36cB2IjZEWZWz0h7gl-t0=s68-c-k-c0x00ffffff-no-rj",
+              width: 0,
+              height: 0,
+            ),
+          ],
+          verification: verified,
+          subscriber_count: Some(81400000),
+        )),
+        channels_feat: [
+          ChannelTag(
+            id: "UCZMYvSPulDSUdx7bdtTFdrg",
+            name: "CORTIS",
+            avatar: [
+              Thumbnail(
+                url: "https://yt3.ggpht.com/OlxYslxMgLCFB_XQazWI9j2r1BXK1LYeFMuS6bgm0eo4CxCmJTuA6eqNS9RNp8nptguWZop0lQ=s88-c-k-c0x00ffffff-no-rj",
+                width: 0,
+                height: 0,
+              ),
+            ],
+            verification: artist,
+            subscriber_count: Some(4820000),
+          ),
+        ],
+        publish_date: "[date]",
+        publish_date_txt: Some("1 month ago"),
+        view_count: Some(10000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "fCO7f0SmrDc",
+        name: "(G)I-DLE - \'Nxde\' Official Music Video",
+        duration: Some(184),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/fCO7f0SmrDc/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLAHBg8LcdNOe_-2cDY5dcNQqjw70w",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/fCO7f0SmrDc/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDUzVgWuZI29bJpoRqaF6IxLk-P5Q",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("3 years ago"),
+        view_count: Some(394000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "Amq-qlqbjYA",
+        name: "BLACKPINK - \'마지막처럼 (AS IF IT\'S YOUR LAST)\' M/V",
+        duration: Some(217),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/Amq-qlqbjYA/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLCHu9RrvkF4L1KizKkYhjJM6Lq4bg",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/Amq-qlqbjYA/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAkHmfSM4M7ftGbbsSq0k_FyojQJA",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("8 years ago"),
+        view_count: Some(1500000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "Bo2aD_I7-1U",
+        name: "IVE 아이브 \'LOVE DIVE\' DANCE PRACTICE",
+        duration: Some(178),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/Bo2aD_I7-1U/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLDmoDMJt_KYyBwTUbPGDdD8rDCazg",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/Bo2aD_I7-1U/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCZWc06OjWejwgIw0bmB6FweP707w",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: None,
+        channels_feat: [],
+        publish_date: "[date]",
+        publish_date_txt: Some("4 years ago"),
+        view_count: Some(39000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+      VideoItem(
+        id: "83C3TZ4Zm_o",
+        name: "aespa 에스파 \'LEMONADE\' MV",
+        duration: Some(192),
+        thumbnail: [
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/83C3TZ4Zm_o/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLAXb3DFHdveQntFYaWxU4loAK_jSQ",
+            width: 168,
+            height: 94,
+          ),
+          Thumbnail(
+            url: "https://i.ytimg.com/vi/83C3TZ4Zm_o/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCblUFkafbgzY27xJwmZYKWhsEa4g",
+            width: 336,
+            height: 188,
+          ),
+        ],
+        channel: Some(ChannelTag(
+          id: "UCEf_Bc-KVd7onSeifS3py9g",
+          name: "SMTOWN",
+          avatar: [
+            Thumbnail(
+              url: "https://yt3.ggpht.com/42gxi39XmaHVEYxeuzdXitmJ_ig7QGPHczWLt2oPLG0g7AzuIWnNhYzSBXxAaQmPiVSM7Fi6=s68-c-k-c0x00ffffff-no-rj",
+              width: 0,
+              height: 0,
+            ),
+          ],
+          verification: verified,
+          subscriber_count: Some(33700000),
+        )),
+        channels_feat: [
+          ChannelTag(
+            id: "UC9GtSLeksfK4yuJ_g1lgQbg",
+            name: "aespa",
+            avatar: [
+              Thumbnail(
+                url: "https://yt3.ggpht.com/U3FU_SmYdXZjjmAC7vzedKfbP_x2QbVHNHa87dGETdDazD7GHe9oaDyLpcY6C6nrMOY7j02T=s88-c-k-c0x00ffffff-no-rj",
+                width: 0,
+                height: 0,
+              ),
+            ],
+            verification: artist,
+            subscriber_count: Some(8500000),
+          ),
+        ],
+        publish_date: "[date]",
+        publish_date_txt: Some("11 days ago"),
+        view_count: Some(30000000),
+        is_live: false,
+        is_short: false,
+        is_upcoming: false,
+        short_description: None,
+      ),
+    ],
+    ctoken: Some("CBQSExILWThKRnhTMUhsRG_AAQHIAQEYACqcD01nc0ktcmZtOE5ucHJianpBZHJPaS1zTW9Rc0tuZ3NLQV9JLUFBb093ajRMQ01IVzk4cjhzZi1HMUFFS0RzSS1Dd2lEeUstRzZ1YkUxX29CQ2czQ1Bnb0lsYkxiMl95YjRjNGRDZzdDUGdzSTZjcXIyUEhLd1p1Q0FRb053ajRLQ0pXNDNOM0Q0Wi1SSVFvT3dqNExDTGJNcGFfVTY2aTEyQUVLRGNJLUNnanMtZXZTcUlHcnkxOEtEc0ktQ3dpUzlaMk0zcXplaXBBQkNnN0NQZ3NJeU5iWXJMMnB4T2FRQVFvTXdqNEpDUGZhbk5ud3F2UTBDZzNDUGdvSTBybW1nX0M0cnVwU0NnN0NQZ3NJODVDSTZ0ZUh6TF8zQVFvT3dqNExDSTI0amVmdW9MN0ZrUUVLRHNJLUN3ajJyOENTdWYyNnVyZ0JDZzdDUGdzSTVzZjIxZENPdzR1T0FRb053ajRLQ1BhNGxwRE9ob3ZBYXdvT3dqNExDSlBzeGV6aHlvdm1zQUVLRGNJLUNnaXk3b2pTOU8yQ2hWd0tEc0ktQ3dpWmw4UzU1WVdsNWEwQkNnM0NQZ29JaGR5WnpjaXh1ZDhhQ2c3Q1Bnc0lvOTNWLTkzRXV0S1NBUW9Pd2o0TENPenY3b1R6MGRTejdnRUtEc0ktQ3dqOXV1N0U4SktnODRZQkNnM0NQZ29JLVl5TF9ZcVg2T3BtQ2czQ1Bnb0loTlNTNGNucm1hTjdDZzdDUGdzSXFJdXlnYTdLcEpMLUFRb053ajRLQ0txdTMtQ21fdEd5ZEFvT3dqNExDSnpWOGNTeHQ5NmUzd0VLRGNJLUNnamp0dWpjM3V2S29SZ0tEc0ktQ3dpcXhJeTYydUxSek53QkNnUHlQZ0FLRGNJLUNnaVE4TkNsOU9TUTVHd0tBX0ktQUFvT3dqNExDSkhocmI3Z3o0ZWQ3d0VLRGNJLUNnaWxvNC1ZZ2M3aGxqc0tEc0ktQ3dpZXFvcm4wSkxqcS0wQkNnM0NQZ29JMTdUNHFZUEx4NXhnQ2czQ1Bnb0k0SVhWbHJQRG9PeEtDZzdDUGdzSWtPTEYxdnlCbGVpcUFRb093ajRMQ016cHB0eTRscnkza1FFS0RzSS1Dd2lZN2M3Q19aZkotX01CQ2c3Q1Bnc0l3NGZ2NkxIVml1N3FBUW9EOGo0QUNnN0NQZ3NJMEl5dnF2UDE4SkdxQVFvRDhqNEFDZzNDUGdvSTNmYmp4TVBqbnFBWENnUHlQZ0FLRGNJLUNnaWFzdGl1MGJEQ2pnY0tBX0ktQUFvT3dqNExDSUdyMjRxVTM3LUpoQUVLQV9JLUFBb093ajRMQ0k2QnFJSDY3Wml4dlFFS0FfSS1BQW9Nd2o0SkNQbWxpOG14Z1lKM0NnUHlQZ0FLRXRJLUR3b05Va1JaT0VwR2VGTXhTR3hFYndvRDhqNEFDZzNDUGdvSV9aTEhodnYyOFlSQUNnUHlQZ0FLRGNJLUNnanlpczJsa1lQLXZCb0tBX0ktQUFvT3dqNExDSVNVdjVlWjJxcV9nd0VLQV9JLUFBb093ajRMQ01hQ2x1NmptTUxLNlFFS0FfSS1BQW9Pd2o0TENQR3Z2YktvMWVxN3h3RUtBX0ktQUFvT3dqNExDTVhKX2NQQjB0YVMzd0VLQV9JLUFBb053ajRLQ0w2SThQN1lzc3FuREFvRDhqNEFDZzNDUGdvSXRjcno1Y0h4OGExckNnUHlQZ0FLRGNJLUNnaTMySnFsOU9fdWtYd0tBX0ktQUFvTndqNEtDSUNiN3RTbDFhLTFBZ29EOGo0QUNnM0NQZ29JMWZidmtmX0I1c1lHQ2dQeVBnQUtEc0ktQ3dqNnQtYncyZW10dVBNQkVoWUFIeUVyTFM4eE16VTNPVHM5UDBGRFJVZEpTMDFQR2dRSUFCQUJHZ1FJQUJBQ0dnUUlBQkFER2dRSUFCQUVHZ1FJQUJBRkdnUUlBQkFHR2dRSUFCQUhHZ1FJQUJBSUdnUUlBQkFKR2dRSUFCQUtHZ1FJQUJBTEdnUUlBQkFNR2dRSUFCQU5HZ1FJQUJBT0dnUUlBQkFQR2dRSUFCQVFHZ1FJQUJBUkdnUUlBQkFTR2dRSUFCQVRHZ1FJQUJBVUdnUUlBQkFWR2dRSUFCQVdHZ1FJQUJBWEdnUUlBQkFZR2dRSUFCQVpHZ1FJQUJBYUdnUUlBQkFiR2dRSUFCQWNHZ1FJQUJBZEdnUUlBQkFlR2dRSUh4QWdHZ1FJSVJBaUdnUUlJUkFqR2dRSUlSQWtHZ1FJSVJBbEdnUUlJUkFtR2dRSUlSQW5HZ1FJSVJBb0dnUUlJUkFQR2dRSUlSQXBHZ1FJSVJBcUdnUUlLeEFzR2dRSUxSQXVHZ1FJTHhBd0dnUUlNUkF5R2dRSU14QTBHZ1FJTlJBMkdnUUlOeEE0R2dRSU9SQTZHZ1FJT3hBOEdnUUlQUkEtR2dRSVB4QkFHZ1FJUVJCQ0dnUUlReEJFR2dRSVJSQkdHZ1FJUnhCSUdnUUlTUkJLR2dRSVN4Qk1HZ1FJVFJCT0dnUUlUeEJRS2hZQUh5RXJMUzh4TXpVM09UczlQMEZEUlVkSlMwMVBqD3dhdGNoLW5leHQtZmVlZA%3D%3D"),
+    endpoint: next,
+  ),
+  top_comments: Paginator(
+    count: Some(125000),
+    items: [],
+    ctoken: Some("Eg0SC1k4SkZ4UzFIbERvGAYyJSIRIgtZOEpGeFMxSGxEbzAAeAJCEGNvbW1lbnRzLXNlY3Rpb24%3D"),
+    endpoint: next,
+  ),
+  latest_comments: Paginator(
+    count: Some(125000),
+    items: [],
+    ctoken: Some("Eg0SC1k4SkZ4UzFIbERvGAYyOCIRIgtZOEpGeFMxSGxEbzABeAIwAUIhZW5nYWdlbWVudC1wYW5lbC1jb21tZW50cy1zZWN0aW9u"),
+    endpoint: next,
+  ),
+  visitor_data: None,
+)

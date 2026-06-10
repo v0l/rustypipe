@@ -6,14 +6,17 @@ use time::OffsetDateTime;
 
 use super::{ChannelBadge, ContentImage, ContinuationItemRenderer, PhMetadataView, Thumbnails};
 use crate::{
-    client::response::ThumbnailViewModelWrap,
-    model::{Channel, ChannelItem, ChannelTag, PlaylistItem, VideoItem, YouTubeItem},
+    client::response::{
+        AvatarRendererContext, AvatarViewModel, ThumbnailViewModelWrap,
+        url_endpoint::BrowseEndpoint,
+    },
+    model::{Channel, ChannelItem, ChannelTag, PlaylistItem, Verification, VideoItem, YouTubeItem},
     param::Language,
     serializer::{
         MapResult,
         text::{AttributedText, Text, TextComponent},
     },
-    util::{self, TryRemove, timeago},
+    util::{self, DOT_SEPARATOR, TryRemove, timeago},
 };
 
 #[cfg(feature = "userdata")]
@@ -26,7 +29,7 @@ use time::UtcOffset;
 #[serde(rename_all = "camelCase")]
 pub(crate) enum YouTubeListItem {
     #[serde(alias = "gridVideoRenderer", alias = "compactVideoRenderer")]
-    VideoRenderer(VideoRenderer),
+    VideoRenderer(Box<VideoRenderer>),
     ReelItemRenderer(ReelItemRenderer),
     ShortsLockupViewModel(ShortsLockupViewModel),
     PlaylistVideoRenderer(PlaylistVideoRenderer),
@@ -40,6 +43,7 @@ pub(crate) enum YouTubeListItem {
 
     /// Continuation items are located at the end of a list
     /// and contain the continuation token for progressive loading
+    #[serde(alias = "continuationItemViewModel")]
     ContinuationItemRenderer(ContinuationItemRenderer),
 
     /// Corrected search query
@@ -64,9 +68,17 @@ pub(crate) enum YouTubeListItem {
     /// as of 11.10.2022
     ///
     /// GridRenderer: contains videos on channel page
-    #[serde(alias = "expandedShelfContentsRenderer", alias = "gridRenderer")]
+    #[serde(
+        alias = "expandedShelfContentsRenderer",
+        alias = "gridRenderer",
+        alias = "verticalListRenderer",
+        alias = "gridShelfViewModel",
+        alias = "playlistVideoListRenderer"
+    )]
     ItemSectionRenderer {
         #[cfg(feature = "userdata")]
+        #[serde(default)]
+        #[serde_as(as = "DefaultOnError")]
         header: Option<ItemSectionHeader>,
         #[serde(alias = "items")]
         contents: MapResult<Vec<YouTubeListItem>>,
@@ -128,6 +140,7 @@ pub(crate) struct VideoRenderer {
     pub detailed_metadata_snippets: Option<Vec<DetailedMetadataSnippet>>,
     /// Release date for upcoming videos
     pub upcoming_event_data: Option<UpcomingEventData>,
+    pub avatar: Option<LockupViewModelMetadataImage>,
 }
 
 /// Short video item
@@ -184,7 +197,6 @@ pub(crate) struct LockupViewModel {
 
 #[derive(Default, Debug, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[allow(clippy::enum_variant_names)]
 pub(crate) enum LockupContentType {
     LockupContentTypePlaylist,
     LockupContentTypeVideo,
@@ -204,7 +216,104 @@ pub(crate) struct LockupViewModelMetadata {
 pub(crate) struct LockupViewModelMetadataInner {
     #[serde_as(as = "AttributedText")]
     pub title: String,
+    /// Channel avatar image with link to channel
+    pub image: Option<LockupViewModelMetadataImage>,
     pub metadata: PhMetadataView,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum LockupViewModelMetadataImage {
+    /// Single channel avatar
+    #[serde(rename_all = "camelCase")]
+    DecoratedAvatarViewModel { avatar: AvatarViewModel },
+    /// Multiple avatars for featured channels
+    #[serde(rename_all = "camelCase")]
+    AvatarStackViewModel {
+        renderer_context: AvatarStackRendererContext,
+    },
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarStackRendererContext {
+    pub command_context: AvatarStackRendererContext2,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarStackRendererContext2 {
+    pub on_tap: AvatarStackRendererContext3,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarStackRendererContext3 {
+    pub innertube_command: DialogNavigationEndpoint,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+pub(crate) enum DialogNavigationEndpoint {
+    #[serde(rename_all = "camelCase")]
+    Browse { browse_endpoint: BrowseEndpoint },
+    #[serde(rename_all = "camelCase")]
+    ShowDialog {
+        show_dialog_command: ShowDialogCommand,
+    },
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ShowDialogCommand {
+    pub panel_loading_strategy: AvatarStackRendererContext6,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarStackRendererContext6 {
+    pub inline_content: AvatarStackRendererContext7,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarStackRendererContext7 {
+    pub dialog_view_model: AvatarStackRendererContext8,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarStackRendererContext8 {
+    pub custom_content: AvatarStackRendererContext9,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarStackRendererContext9 {
+    pub list_view_model: AvatarStackRendererContext10,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarStackRendererContext10 {
+    pub list_items: Vec<AvatarStackRendererContext11>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarStackRendererContext11 {
+    pub list_item_view_model: ChannelDialogItem,
+}
+
+#[serde_as]
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ChannelDialogItem {
+    pub title: AttributedText,
+    #[serde_as(as = "Text")]
+    pub subtitle: String,
+    pub renderer_context: AvatarRendererContext,
+    pub leading_accessory: AvatarViewModel,
 }
 
 /// Video displayed in a playlist
@@ -458,6 +567,66 @@ impl IsShort for Vec<TimeOverlay> {
     }
 }
 
+impl ShowDialogCommand {
+    pub fn map(
+        self,
+        lang: Language,
+        warnings: &mut Vec<String>,
+    ) -> Option<(ChannelTag, Vec<ChannelTag>)> {
+        let mut channel_items = self
+            .panel_loading_strategy
+            .inline_content
+            .dialog_view_model
+            .custom_content
+            .list_view_model
+            .list_items
+            .into_iter()
+            .filter_map(|itm| {
+                let itm = itm.list_item_view_model;
+                let id = if let Some(id) = itm
+                    .renderer_context
+                    .command_context
+                    .and_then(|x| x.on_tap.innertube_command.into_channel_id())
+                    .or_else(|| {
+                        itm.title
+                            .command_runs
+                            .into_iter()
+                            .find_map(|c| c.on_tap.innertube_command.into_channel_id())
+                    }) {
+                    id
+                } else {
+                    warnings.push("could not parse featured channel: no ID".to_owned());
+                    return None;
+                };
+                let subscriber_count =
+                    if let Some((_vname, stxt)) = itm.subtitle.split_once(DOT_SEPARATOR) {
+                        util::parse_large_numstr_or_warn(stxt, lang, warnings)
+                    } else {
+                        warnings.push(
+                            "could not parse featured channel: could not split subtitle".to_owned(),
+                        );
+                        None
+                    };
+
+                Some(ChannelTag {
+                    id,
+                    name: itm.title.content,
+                    avatar: itm.leading_accessory.avatar_view_model.image.into(),
+                    verification: itm
+                        .title
+                        .attachment_runs
+                        .into_iter()
+                        .next()
+                        .map(Verification::from)
+                        .unwrap_or_default(),
+                    subscriber_count,
+                })
+            });
+
+        channel_items.next().map(|c| (c, channel_items.collect()))
+    }
+}
+
 /// Result of mapping a list of different YouTube enities
 /// (videos, channels, playlists)
 #[derive(Debug)]
@@ -514,27 +683,59 @@ impl<T> YouTubeListMapper<T> {
                 .map(|ol| ol.thumbnail_overlay_time_status_renderer.text)
         });
 
+        let channel_t = video
+            .channel
+            .and_then(|c| ChannelTag::try_from(c).ok())
+            .map(|mut c| {
+                c.avatar = video
+                    .channel_thumbnail_supported_renderers
+                    .map(|tn| tn.channel_thumbnail_with_link_renderer.thumbnail)
+                    .or(video.channel_thumbnail)
+                    .unwrap_or_default()
+                    .into();
+                if !c.verification.verified() {
+                    c.verification = video.owner_badges.into();
+                }
+                c
+            });
+
+        let (channel, channels_feat) = match video.avatar {
+            Some(LockupViewModelMetadataImage::DecoratedAvatarViewModel { avatar }) => {
+                let mut c = channel_t;
+                if let Some(c) = &mut c
+                    && c.avatar.is_empty()
+                {
+                    c.avatar = avatar.avatar_view_model.image.into();
+                }
+                (c, Vec::new())
+            }
+            Some(LockupViewModelMetadataImage::AvatarStackViewModel { renderer_context }) => {
+                if let DialogNavigationEndpoint::ShowDialog {
+                    show_dialog_command,
+                } = renderer_context.command_context.on_tap.innertube_command
+                {
+                    if let Some((c, feat)) = show_dialog_command.map(self.lang, &mut self.warnings)
+                    {
+                        (Some(c), feat)
+                    } else {
+                        self.warnings
+                            .push("no valid featured channel item".to_owned());
+                        (None, Vec::new())
+                    }
+                } else {
+                    (None, Vec::new())
+                }
+            }
+            None => (channel_t, Vec::new()),
+        };
+
         VideoItem {
             id: video.video_id,
             name: video.title,
             duration: length_text.and_then(|txt| util::parse_video_length(&txt)),
             thumbnail: video.thumbnail.into(),
-            channel: video
-                .channel
-                .and_then(|c| ChannelTag::try_from(c).ok())
-                .map(|mut c| {
-                    c.avatar = video
-                        .channel_thumbnail_supported_renderers
-                        .map(|tn| tn.channel_thumbnail_with_link_renderer.thumbnail)
-                        .or(video.channel_thumbnail)
-                        .unwrap_or_default()
-                        .into();
-                    if !c.verification.verified() {
-                        c.verification = video.owner_badges.into();
-                    }
-                    c
-                })
-                .or_else(|| self.channel.clone()),
+            channel: channel.or_else(|| self.channel.clone()),
+            channels_feat,
             publish_date: video
                 .upcoming_event_data
                 .as_ref()
@@ -574,6 +775,7 @@ impl<T> YouTubeListMapper<T> {
             duration: None,
             thumbnail: video.thumbnail.into(),
             channel: self.channel.clone(),
+            channels_feat: Vec::new(),
             publish_date: pub_date_txt.as_ref().and_then(|txt| {
                 timeago::parse_timeago_dt_or_warn(self.lang, txt, &mut self.warnings)
             }),
@@ -596,6 +798,7 @@ impl<T> YouTubeListMapper<T> {
                 duration: None,
                 thumbnail: video.thumbnail_view_model.thumbnail_view_model.image.into(),
                 channel: self.channel.clone(),
+                channels_feat: Vec::new(),
                 publish_date: None,
                 publish_date_txt: None,
                 view_count: video.overlay_metadata.secondary_text.and_then(|txt| {
@@ -654,6 +857,7 @@ impl<T> YouTubeListMapper<T> {
             duration: video.length_seconds,
             thumbnail: video.thumbnail.into(),
             channel,
+            channels_feat: Vec::new(), // TODO: multi-channel
             publish_date,
             publish_date_txt,
             view_count: view_count_txt.and_then(|txt| {
@@ -739,19 +943,56 @@ impl<T> YouTubeListMapper<T> {
                 }))
             }
             LockupContentType::LockupContentTypeVideo => {
-                let num_metadata_rows = md.metadata.content_metadata_view_model.metadata_rows.len();
+                // Metadata rows:
+                // Channel name
+                // 55M views * 1 month ago
                 let mut mdr = md
                     .metadata
                     .content_metadata_view_model
                     .metadata_rows
-                    .into_iter();
-                let channel = if num_metadata_rows > 1 {
+                    .into_iter()
+                    .peekable();
+
+                let channel_t = if mdr.peek().is_some_and(|r1| r1.metadata_parts.len() == 1) {
                     mdr.next()
                         .and_then(|r| r.metadata_parts.into_iter().next())
                         .and_then(|p| ChannelTag::try_from(p.into_text_component()).ok())
                 } else {
                     None
                 };
+
+                let (channel, channels_feat) = match md.image {
+                    Some(LockupViewModelMetadataImage::DecoratedAvatarViewModel {
+                        avatar, ..
+                    }) => channel_t
+                        .map(|mut c| {
+                            c.avatar = avatar.avatar_view_model.image.into();
+                            (Some(c), Vec::new())
+                        })
+                        .unwrap_or_default(),
+                    Some(LockupViewModelMetadataImage::AvatarStackViewModel {
+                        renderer_context,
+                    }) => {
+                        if let DialogNavigationEndpoint::ShowDialog {
+                            show_dialog_command,
+                        } = renderer_context.command_context.on_tap.innertube_command
+                        {
+                            if let Some((c, feat)) =
+                                show_dialog_command.map(self.lang, &mut self.warnings)
+                            {
+                                (Some(c), feat)
+                            } else {
+                                self.warnings
+                                    .push("no valid featured channel item".to_owned());
+                                (None, Vec::new())
+                            }
+                        } else {
+                            (None, Vec::new())
+                        }
+                    }
+                    None => (channel_t, Vec::new()),
+                };
+
                 let (view_count, publish_date_txt) = mdr
                     .next()
                     .map(|metadata_row| {
@@ -783,6 +1024,7 @@ impl<T> YouTubeListMapper<T> {
                         }),
                     thumbnail: tn.image.into(),
                     channel,
+                    channels_feat,
                     publish_date: publish_date_txt.as_deref().and_then(|t| {
                         timeago::parse_timeago_dt_or_warn(self.lang, t, &mut self.warnings)
                     }),
@@ -803,7 +1045,7 @@ impl YouTubeListMapper<YouTubeItem> {
     fn map_item(&mut self, item: YouTubeListItem) {
         match item {
             YouTubeListItem::VideoRenderer(video) => {
-                let mapped = YouTubeItem::Video(self.map_video(video));
+                let mapped = YouTubeItem::Video(self.map_video(*video));
                 self.items.push(mapped);
             }
             YouTubeListItem::ShortsLockupViewModel(video) => {
@@ -861,7 +1103,7 @@ impl YouTubeListMapper<VideoItem> {
     fn map_item(&mut self, item: YouTubeListItem) {
         match item {
             YouTubeListItem::VideoRenderer(video) => {
-                let mapped = self.map_video(video);
+                let mapped = self.map_video(*video);
                 self.items.push(mapped);
             }
             YouTubeListItem::ReelItemRenderer(video) => {
