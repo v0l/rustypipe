@@ -103,7 +103,7 @@ async fn main() {
     // Create a client
     let rp = RustyPipe::new();
     // Get the playlist
-    let playlist = rp
+    let mut playlist = rp
         .query()
         .playlist("PL2_OBreMn7FrsiSW0VDZjdq0xqUKkZYHT")
         .await
@@ -119,7 +119,7 @@ async fn main() {
         .videos
         .items
         .iter()
-        .for_each(|v| println!("[{}] {} ({}s)", v.id, v.name, v.length));
+        .for_each(|v| println!("[{}] {} ({}s)", v.id, v.name, v.duration.unwrap_or_default()));
 }
 ```
 
@@ -162,7 +162,7 @@ async fn main() {
         .content
         .items
         .iter()
-        .for_each(|v| println!("[{}] {} ({}s)", v.id, v.name, v.length.unwrap()));
+        .for_each(|v| println!("[{}] {} ({}s)", v.id, v.name, v.duration.unwrap_or_default()));
 }
 ```
 
