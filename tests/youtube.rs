@@ -6,7 +6,6 @@ use std::str::FromStr;
 
 use rstest::{fixture, rstest};
 use time::{OffsetDateTime, macros::date};
-use tracing_test::traced_test;
 
 use rustypipe::client::{ClientType, RustyPipe, RustyPipeQuery};
 use rustypipe::error::{Error, ExtractionError, UnavailabilityReason};
@@ -230,7 +229,6 @@ async fn check_video_stream(s: impl YtStream) {
     false
 )]
 #[tokio::test]
-#[traced_test]
 async fn get_player_videos(
     #[case] id: &str,
     #[case] name: &str,
