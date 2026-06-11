@@ -1,188 +1,167 @@
-use std::sync::Arc;
-
-use regex::Regex;
-use reqwest::Client;
-use rquickjs::{CatchResultExt, Context, Runtime};
-use rustypipe_deobf_extractor::{DEOBF_NSIG_FUNC_NAME, DEOBF_SIG_FUNC_NAME, extract_deobf_fn};
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    error::{Error, internal::DeobfError},
-    report::{Level, Report, Reporter, RustyPipeInfo},
-    util,
-};
+use crate::error::ExtractionError;
 
-pub struct Deobfuscator {
-    ctx: Context,
+#[cfg(feature = "deobfuscator")]
+mod deobf_data_impl {
+    use super::*;
+
+    use std::sync::Arc;
+
+    use regex::Regex;
+    use reqwest::Client;
+
+    use crate::error::Error;
+    use crate::report::{Level, Report, Reporter, RustyPipeInfo};
+
+    impl From<rustypipe_deobfuscator::ExtractedDeobfData> for DeobfData {
+        fn from(value: rustypipe_deobfuscator::ExtractedDeobfData) -> Self {
+            Self {
+                js_url: value.js_url,
+                script: value.script,
+                sts: value.sts,
+            }
+        }
+    }
+
+    impl DeobfData {
+        pub async fn extract(
+            http: &Client,
+            reporter: Option<&dyn Reporter>,
+        ) -> Result<DeobfData, Error> {
+            let js_url = get_player_js_url(http).await?;
+            let player_js = Arc::new(get_response(http, &js_url).await?);
+            tracing::debug!("downloaded player.js from {}", js_url);
+
+            let res =
+                rustypipe_deobfuscator::ExtractedDeobfData::extract_fns(&js_url, player_js.clone());
+
+            if let Err(e) = &res
+                && let Some(reporter) = reporter
+            {
+                let report = Report {
+                    info: RustyPipeInfo::new(None, None),
+                    level: Level::ERR,
+                    operation: "extract_deobf",
+                    error: Some(e.to_string()),
+                    msgs: vec![],
+                    deobf_js_url: None,
+                    http_request: crate::report::HTTPRequest {
+                        url: &js_url,
+                        method: "GET",
+                        req_header: None,
+                        req_body: None,
+                        status: 200,
+                        resp_body: &player_js,
+                    },
+                };
+                reporter.report(&report);
+            }
+            res.map(DeobfData::from)
+                .map_err(|e| ExtractionError::from(e).into())
+        }
+    }
+
+    pub async fn get_player_js_url(http: &Client) -> Result<String, Error> {
+        let resp = http
+            .get("https://www.youtube.com/iframe_api")
+            .send()
+            .await?
+            .error_for_status()?;
+        let text = resp.text().await?;
+
+        let player_hash_pattern =
+            Regex::new(r"https:\\/\\/www\.youtube\.com\\/s\\/player\\/([a-z0-9]{8})\\/").unwrap();
+        let player_hash =
+            &player_hash_pattern
+                .captures(&text)
+                .ok_or(ExtractionError::Deobfuscation(
+                    "could not find player hash".into(),
+                ))?[1];
+
+        Ok(format!(
+            "https://www.youtube.com/s/player/{player_hash}/player_ias.vflset/en_US/base.js"
+        ))
+    }
+
+    pub async fn get_response(http: &Client, url: &str) -> Result<String, Error> {
+        let resp = http.get(url).send().await?.error_for_status()?;
+        Ok(resp.text().await?)
+    }
 }
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct DeobfData {
+pub(crate) struct DeobfData {
     pub js_url: String,
     pub script: String,
     pub sts: String,
 }
 
-impl DeobfData {
-    /// Download and extract the latest deobfuscation data from YouTube
-    ///
-    /// Creates a report if the data could not be extracted
-    pub async fn extract(http: &Client, reporter: Option<&dyn Reporter>) -> Result<Self, Error> {
-        let js_url = get_player_js_url(http).await?;
-        let player_js = Arc::new(get_response(http, &js_url).await?);
-        tracing::debug!("downloaded player.js from {}", js_url);
-
-        let res = Self::extract_fns(&js_url, player_js.clone());
-
-        if let Err(e) = &res
-            && let Some(reporter) = reporter
-        {
-            let report = Report {
-                info: RustyPipeInfo::new(None, None),
-                level: Level::ERR,
-                operation: "extract_deobf",
-                error: Some(e.to_string()),
-                msgs: vec![],
-                deobf_js_url: None,
-                http_request: crate::report::HTTPRequest {
-                    url: &js_url,
-                    method: "GET",
-                    req_header: None,
-                    req_body: None,
-                    status: 200,
-                    resp_body: &player_js,
-                },
-            };
-            reporter.report(&report);
-        }
-        res
-    }
-
-    pub fn extract_fns(js_url: &str, player_js: Arc<String>) -> Result<Self, Error> {
-        let sts = get_sts(&player_js)?;
-        let script = extract_deobf_fn(player_js).map_err(|e| Error::from(DeobfError::from(e)))?;
-
-        Ok(Self {
-            js_url: js_url.to_owned(),
-            script,
-            sts,
-        })
-    }
+pub struct Deobfuscator {
+    #[cfg(feature = "deobfuscator")]
+    d: rustypipe_deobfuscator::Deobfuscator,
 }
 
+#[cfg(feature = "deobfuscator")]
 impl Deobfuscator {
+    pub const ENABLED: bool = true;
+
     /// Instantiate a new deobfuscator with the given data
-    pub fn new(data: &DeobfData) -> Result<Self, DeobfError> {
-        let rt = Runtime::new()?;
-        let ctx = Context::full(&rt)?;
-        ctx.with(|ctx| {
-            let mut opts = rquickjs::context::EvalOptions::default();
-            opts.strict = false;
-            ctx.eval_with_options::<(), _>(data.script.as_bytes(), opts)
-                .catch(&ctx)
-                .map_err(DeobfError::from)
-        })?;
-        let deobf = Self { ctx };
-        deobf.verify()?;
-        Ok(deobf)
-    }
-
-    /// Verify if the deobfuscator successfully processes a random input string
-    fn verify(&self) -> Result<(), DeobfError> {
-        let testinp = util::generate_content_playback_nonce();
-
-        let res = self.deobfuscate_sig(&testinp)?;
-        if res.is_empty() {
-            return Err(DeobfError::Other("sig fn returned empty string".into()));
-        }
-        if res.starts_with("enhanced_except_") || res.ends_with(&testinp) {
-            return Err(DeobfError::Other("sig fn returned an exception".into()));
-        }
-
-        let res = self.deobfuscate_nsig(&testinp)?;
-        if res.is_empty() {
-            return Err(DeobfError::Other("nsig fn returned empty string".into()));
-        }
-        if res.starts_with("enhanced_except_") || res.ends_with(&testinp) {
-            return Err(DeobfError::Other("nsig fn returned an exception".into()));
-        }
-
-        Ok(())
+    pub fn new(script: &str) -> Result<Self, ExtractionError> {
+        rustypipe_deobfuscator::Deobfuscator::new(script)
+            .map(|d| Self { d })
+            .map_err(ExtractionError::from)
     }
 
     /// Deobfuscate the `s` parameter from the `signature_cipher` field
-    pub fn deobfuscate_sig(&self, sig: &str) -> Result<String, DeobfError> {
-        let res = self.ctx.with(|ctx| {
-            call_fn(&ctx, DEOBF_SIG_FUNC_NAME, sig)
-                .catch(&ctx)
-                .map_err(DeobfError::from)
-        })?;
-        tracing::trace!("deobf sig: {sig} -> {res}");
-        Ok(res)
+    pub fn deobfuscate_sig(&self, sig: &str) -> Result<String, ExtractionError> {
+        self.d.deobfuscate_sig(sig).map_err(ExtractionError::from)
     }
 
     /// Deobfuscate the `n` stream URL parameter to circumvent throttling
-    pub fn deobfuscate_nsig(&self, nsig: &str) -> Result<String, DeobfError> {
-        let res = self.ctx.with(|ctx| {
-            call_fn(&ctx, DEOBF_NSIG_FUNC_NAME, nsig)
-                .catch(&ctx)
-                .map_err(DeobfError::from)
-        })?;
-        tracing::trace!("deobf nsig: {nsig} -> {res}");
-        if res.starts_with("enhanced_except_") || res.ends_with(nsig) {
-            return Err(DeobfError::Other("nsig fn returned an exception".into()));
-        }
-        Ok(res)
+    pub fn deobfuscate_nsig(&self, nsig: &str) -> Result<String, ExtractionError> {
+        self.d.deobfuscate_nsig(nsig).map_err(ExtractionError::from)
     }
 }
 
-fn call_fn(ctx: &rquickjs::Ctx, fn_name: &str, arg: &str) -> Result<String, rquickjs::Error> {
-    let f: rquickjs::Function = ctx.globals().get(fn_name)?;
-    f.call((arg,))
+#[cfg(not(feature = "deobfuscator"))]
+impl Deobfuscator {
+    pub const ENABLED: bool = false;
+
+    /// Instantiate a new deobfuscator with the given data
+    pub fn new(_script: &str) -> Result<Self, ExtractionError> {
+        Ok(Self {})
+    }
+
+    /// Deobfuscate the `s` parameter from the `signature_cipher` field
+    pub fn deobfuscate_sig(&self, _sig: &str) -> Result<String, ExtractionError> {
+        Err(ExtractionError::Deobfuscation(
+            "Feature `deobfuscator` not enabled".into(),
+        ))
+    }
+
+    /// Deobfuscate the `n` stream URL parameter to circumvent throttling
+    pub fn deobfuscate_nsig(&self, _nsig: &str) -> Result<String, ExtractionError> {
+        Err(ExtractionError::Deobfuscation(
+            "Feature `deobfuscator` not enabled".into(),
+        ))
+    }
 }
 
-async fn get_player_js_url(http: &Client) -> Result<String, Error> {
-    let resp = http
-        .get("https://www.youtube.com/iframe_api")
-        .send()
-        .await?
-        .error_for_status()?;
-    let text = resp.text().await?;
-
-    let player_hash_pattern =
-        Regex::new(r"https:\\/\\/www\.youtube\.com\\/s\\/player\\/([a-z0-9]{8})\\/").unwrap();
-    let player_hash = &player_hash_pattern
-        .captures(&text)
-        .ok_or(DeobfError::Extraction("player hash"))?[1];
-
-    Ok(format!(
-        "https://www.youtube.com/s/player/{player_hash}/player_ias.vflset/en_US/base.js"
-    ))
-}
-
-async fn get_response(http: &Client, url: &str) -> Result<String, Error> {
-    let resp = http.get(url).send().await?.error_for_status()?;
-    Ok(resp.text().await?)
-}
-
-fn get_sts(player_js: &str) -> Result<String, DeobfError> {
-    let sts_pattern = Regex::new("signatureTimestamp[=:](\\d+)").unwrap();
-
-    Ok(sts_pattern
-        .captures(player_js)
-        .ok_or(DeobfError::Extraction("sts"))?[1]
-        .to_owned())
-}
-
-#[cfg(test)]
+#[cfg(all(test, feature = "deobfuscator"))]
 mod tests {
     use std::path::PathBuf;
 
+    use super::deobf_data_impl::*;
     use super::*;
+
     use crate::util::tests::TESTFILES;
     use path_macro::path;
+    use reqwest::Client;
     use rstest::{fixture, rstest};
     use tracing_test::traced_test;
+
+    use rustypipe_deobfuscator::{Deobfuscator, ExtractedDeobfData};
 
     const DEOBF_SCRIPT: &str = r#"var qB={w8:function(a){a.reverse()},
 EC:function(a,b){var c=a[0];a[0]=a[b%a.length];a[b%a.length]=c},
@@ -204,12 +183,7 @@ c[36](c[8],c[32]),c[20](c[25],c[10]),c[2](c[22],c[8]),c[32](c[20],c[16]),c[32](c
 
     #[fixture]
     fn deobf() -> Deobfuscator {
-        Deobfuscator::new(&DeobfData {
-            js_url: String::default(),
-            script: DEOBF_SCRIPT.to_owned(),
-            sts: String::default(),
-        })
-        .unwrap()
+        Deobfuscator::new(DEOBF_SCRIPT).unwrap()
     }
 
     #[rstest]
@@ -331,8 +305,8 @@ c[36](c[8],c[32]),c[20](c[25],c[10]),c[2](c[22],c[8]),c[32](c[20],c[16]),c[32](c
     ) {
         let (js_url, js_path) = player_js_file(js_hash).await;
         let player_js = std::fs::read_to_string(js_path).unwrap();
-        let deobf_data = DeobfData::extract_fns(&js_url, player_js.into()).unwrap();
-        let deobf = match Deobfuscator::new(&deobf_data) {
+        let deobf_data = ExtractedDeobfData::extract_fns(&js_url, player_js.into()).unwrap();
+        let deobf = match Deobfuscator::new(&deobf_data.script) {
             Ok(deobf) => deobf,
             Err(e) => {
                 println!("{}", &deobf_data.script);
@@ -369,7 +343,7 @@ c[36](c[8],c[32]),c[20](c[25],c[10]),c[2](c[22],c[8]),c[32](c[20],c[16]),c[32](c
         let client = Client::new();
         let deobf_data = DeobfData::extract(&client, None).await.unwrap();
         println!("{}", deobf_data.script);
-        let deobf = Deobfuscator::new(&deobf_data).unwrap();
+        let deobf = Deobfuscator::new(&deobf_data.script).unwrap();
 
         let deobf_sig = deobf.deobfuscate_sig("GOqGOqGOq0QJ8wRAIgaryQHfplJ9xJSKFywyaSMHuuwZYsoMTAvRvfm51qIGECIA5061zWeyfMPX9hEl_U6f9J0tr7GTJMKyPf5XNrJb5fb5i").unwrap();
         assert!(deobf_sig.len() >= 100);

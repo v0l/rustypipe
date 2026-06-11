@@ -159,56 +159,18 @@ pub enum AuthError {
     Other(String),
 }
 
-pub(crate) mod internal {
-    use std::borrow::Cow;
+#[cfg(feature = "deobfuscator")]
+pub(crate) mod from_rustypipe_deobfuscator {
+    use super::ExtractionError;
 
-    use rustypipe_deobf_extractor::DeobfExtractionError;
-
-    use super::{Error, ExtractionError};
-
-    /// Error that occurred during the initialization
-    /// or use of the YouTube URL signature deobfuscator.
-    #[derive(thiserror::Error, Debug)]
-    pub enum DeobfError {
-        /// Error during JavaScript execution
-        #[error("js execution error: {0}")]
-        JavaScript(#[from] rquickjs::Error),
-        /// Could not extract certain data
-        #[error("could not extract {0}")]
-        Extraction(&'static str),
-        /// Unspecified error
-        #[error("error: {0}")]
-        Other(Cow<'static, str>),
-    }
-
-    impl From<DeobfError> for Error {
-        fn from(value: DeobfError) -> Self {
-            Self::Extraction(value.into())
-        }
-    }
-
-    impl From<DeobfError> for ExtractionError {
-        fn from(value: DeobfError) -> Self {
+    impl From<rustypipe_deobfuscator::error::DeobfExtractionError> for ExtractionError {
+        fn from(value: rustypipe_deobfuscator::error::DeobfExtractionError) -> Self {
             Self::Deobfuscation(value.to_string().into())
         }
     }
-
-    impl From<DeobfExtractionError> for DeobfError {
-        fn from(value: DeobfExtractionError) -> Self {
-            if let DeobfExtractionError::NotFound(f) = value {
-                Self::Extraction(f)
-            } else {
-                Self::Other(value.to_string().into())
-            }
-        }
-    }
-
-    impl From<rquickjs::CaughtError<'_>> for DeobfError {
-        fn from(value: rquickjs::CaughtError) -> Self {
-            match value {
-                rquickjs::CaughtError::Error(error) => DeobfError::JavaScript(error),
-                _ => DeobfError::Other(value.to_string().into()),
-            }
+    impl From<rustypipe_deobfuscator::error::DeobfuscationError> for ExtractionError {
+        fn from(value: rustypipe_deobfuscator::error::DeobfuscationError) -> Self {
+            Self::Deobfuscation(value.to_string().into())
         }
     }
 }

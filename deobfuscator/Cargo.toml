@@ -1,5 +1,5 @@
 [package]
-name = "rustypipe-deobf-extractor"
+name = "rustypipe-deobfuscator"
 version = "0.1.0"
 edition.workspace = true
 authors.workspace = true
@@ -21,6 +21,8 @@ oxc_span = "0.133.0"
 oxc_str = "0.133.0"
 oxc_syntax = "0.133.0"
 itertools = "0.14.0"
+rquickjs.workspace = true
 regex.workspace = true
+rand.workspace = true
 log.workspace = true
 thiserror.workspace = true

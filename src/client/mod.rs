@@ -641,6 +641,7 @@ impl<T> CacheEntry<T> {
     }
 
     /// Get the content of the cache, even if it is expired
+    #[allow(unused)]
     fn get_expired(&self) -> Option<&T> {
         self.data.as_ref()
     }
@@ -1286,12 +1287,13 @@ impl RustyPipe {
     }
 
     /// Get deobfuscation data (either from cache or extracted from YouTube's JavaScript code)
-    async fn get_deobf_data(&self) -> Result<DeobfData, Error> {
+    #[cfg(feature = "deobfuscator")]
+    async fn get_deobf_data(&self) -> Result<Option<DeobfData>, Error> {
         // Write lock here to prevent concurrent tasks from fetching the same data
         let mut deobf_data = self.inner.cache.deobf.write().await;
 
         match deobf_data.get() {
-            Some(deobf_data) => Ok(deobf_data.clone()),
+            Some(deobf_data) => Ok(Some(deobf_data.clone())),
             None => {
                 // Only attempt to fetch deobf data every 24 hours to avoid a flood of error reports
                 // if the client JS cannot be parsed
@@ -1305,7 +1307,7 @@ impl RustyPipe {
                             *deobf_data = CacheEntry::from(new_data.clone());
                             drop(deobf_data);
                             self.store_cache().await;
-                            Ok(new_data)
+                            Ok(Some(new_data))
                         }
                         Err(e) => {
                             // Try to fall back to expired cache data if available, otherwise return error
@@ -1321,16 +1323,17 @@ impl RustyPipe {
                             };
                             drop(deobf_data);
                             self.store_cache().await;
-                            res
+                            res.map(Some)
                         }
                     }
                 } else {
+                    // TODO: correct handling of this branch
                     match deobf_data.get_expired() {
                         Some(d) => {
                             tracing::warn!(
                                 "could not get new deobf data, falling back to expired cache"
                             );
-                            Ok(d.clone())
+                            Ok(Some(d.clone()))
                         }
                         None => Err(Error::Extraction(ExtractionError::Deobfuscation(
                             "could not get deobf data".into(),
@@ -1339,6 +1342,12 @@ impl RustyPipe {
                 }
             }
         }
+    }
+
+    /// Get deobfuscation data (either from cache or extracted from YouTube's JavaScript code)
+    #[cfg(not(feature = "deobfuscator"))]
+    async fn get_deobf_data(&self) -> Result<Option<DeobfData>, Error> {
+        Ok(None)
     }
 
     /// Write the current cache data to the storage backend.

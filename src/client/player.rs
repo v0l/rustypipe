@@ -12,7 +12,7 @@ use url::Url;
 
 use crate::{
     deobfuscate::{DeobfData, Deobfuscator},
-    error::{AuthError, Error, ExtractionError, UnavailabilityReason, internal::DeobfError},
+    error::{AuthError, Error, ExtractionError, UnavailabilityReason},
     model::{
         AudioCodec, AudioFormat, AudioStream, AudioTrack, DrmLicense, DrmSystem, Frameset,
         Subtitle, VideoCodec, VideoFormat, VideoPlayer, VideoPlayerDetails, VideoPlayerDrm,
@@ -196,7 +196,7 @@ impl RustyPipeQuery {
         let (deobf, player_po, visitor_data) = tokio::try_join!(
             async {
                 if client_type.needs_deobf() {
-                    Ok::<_, Error>(Some(self.client.get_deobf_data().await?))
+                    Ok::<_, Error>(self.client.get_deobf_data().await?)
                 } else {
                     Ok(None)
                 }
@@ -257,10 +257,12 @@ impl RustyPipeQuery {
     /// The order may change in the future in case YouTube applies changes to their
     /// platform that disable a client or make it less reliable.
     pub fn player_client_order(&self) -> &'static [ClientType] {
-        if self.client.inner.botguard.is_some() {
-            &[ClientType::Desktop, ClientType::Ios, ClientType::Tv]
+        if self.client.inner.botguard.is_some() && Deobfuscator::ENABLED {
+            &[ClientType::Tv, ClientType::AndroidVr, ClientType::Desktop]
+        } else if Deobfuscator::ENABLED {
+            &[ClientType::Tv, ClientType::AndroidVr]
         } else {
-            &[ClientType::Ios, ClientType::Tv]
+            &[ClientType::AndroidVr]
         }
     }
 
@@ -580,9 +582,9 @@ impl<'a> StreamsMapper<'a> {
     fn new(
         deobf_data: Option<&DeobfData>,
         session_po_token: Option<&'a str>,
-    ) -> Result<Self, DeobfError> {
+    ) -> Result<Self, ExtractionError> {
         let deobf = match deobf_data {
-            Some(deobf_data) => Some(Deobfuscator::new(deobf_data)?),
+            Some(deobf_data) => Some(Deobfuscator::new(&deobf_data.script)?),
             None => None,
         };
 
@@ -653,16 +655,16 @@ impl<'a> StreamsMapper<'a> {
         })
     }
 
-    fn deobf(&self) -> Result<&Deobfuscator, DeobfError> {
+    fn deobf(&self) -> Result<&Deobfuscator, ExtractionError> {
         self.deobf
             .as_ref()
-            .ok_or(DeobfError::Other("no deobfuscator".into()))
+            .ok_or(ExtractionError::Deobfuscation("no deobfuscator".into()))
     }
 
     fn cipher_to_url_params(
         &self,
         signature_cipher: &str,
-    ) -> Result<(Url, BTreeMap<String, String>), DeobfError> {
+    ) -> Result<(Url, BTreeMap<String, String>), ExtractionError> {
         let params: HashMap<Cow<str>, Cow<str>> =
             url::form_urlencoded::parse(signature_cipher.as_bytes()).collect();
 
@@ -671,13 +673,18 @@ impl<'a> StreamsMapper<'a> {
         // `sp`: Signature parameter
         // `url`: URL that is missing the signature parameter
 
-        let sig = params.get("s").ok_or(DeobfError::Extraction("s param"))?;
-        let sp = params.get("sp").ok_or(DeobfError::Extraction("sp param"))?;
+        let sig = params
+            .get("s")
+            .ok_or(ExtractionError::Deobfuscation("no s param".into()))?;
+        let sp = params
+            .get("sp")
+            .ok_or(ExtractionError::Deobfuscation("sp param".into()))?;
         let raw_url = params
             .get("url")
-            .ok_or(DeobfError::Extraction("no url param"))?;
-        let (url_base, mut url_params) =
-            util::url_to_params(raw_url).or(Err(DeobfError::Extraction("url params")))?;
+            .ok_or(ExtractionError::Deobfuscation("no url param".into()))?;
+        let (url_base, mut url_params) = util::url_to_params(raw_url).or(Err(
+            ExtractionError::Deobfuscation("cannot split url to params".into()),
+        ))?;
 
         let deobf_sig = self.deobf()?.deobfuscate_sig(sig)?;
         url_params.insert(sp.to_string(), deobf_sig);
@@ -685,7 +692,10 @@ impl<'a> StreamsMapper<'a> {
         Ok((url_base, url_params))
     }
 
-    fn deobf_nsig(&mut self, url_params: &mut BTreeMap<String, String>) -> Result<(), DeobfError> {
+    fn deobf_nsig(
+        &mut self,
+        url_params: &mut BTreeMap<String, String>,
+    ) -> Result<(), ExtractionError> {
         if let Some(n) = url_params.get("n") {
             let nsig = if n == &self.last_nsig {
                 self.last_nsig_deobf.to_owned()
@@ -969,7 +979,7 @@ mod tests {
     use time::UtcOffset;
 
     use super::*;
-    use crate::{deobfuscate::DeobfData, param::Language, util::tests::TESTFILES};
+    use crate::{param::Language, util::tests::TESTFILES};
 
     static DEOBF_DATA: Lazy<DeobfData> = Lazy::new(|| {
         DeobfData {

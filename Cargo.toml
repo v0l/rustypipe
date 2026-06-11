@@ -13,7 +13,7 @@ description = "Client for the public YouTube / YouTube Music API (Innertube), in
 include = ["/src", "README.md", "CHANGELOG.md", "LICENSE", "!snapshots"]
 
 [workspace]
-members = [".", "codegen", "downloader", "cli", "deobf-extractor"]
+members = [".", "codegen", "downloader", "cli", "deobfuscator"]
 
 [workspace.package]
 edition = "2024"
@@ -71,7 +71,7 @@ rstest = "0.26.0"
 tokio-test = "0.4.2"
 insta = { version = "1.17.1", features = ["ron", "redactions"] }
 path_macro = "1.0.0"
-tracing-test = "0.2.5"
+tracing-test = { version = "0.2.5", features = ["no-env-filter"] }
 
 # Included crates
 rustypipe = { path = ".", version = "0.11.4", default-features = false }
@@ -79,13 +79,14 @@ rustypipe-downloader = { path = "./downloader", version = "0.3.1", default-featu
     "indicatif",
     "audiotag",
 ] }
-rustypipe-deobf-extractor = { path = "./deobf-extractor", version = "0.1.0" }
+rustypipe-deobfuscator = { path = "./deobfuscator", version = "0.1.0" }
 
 [features]
-default = ["default-tls"]
+default = ["default-tls", "deobfuscator"]
 
 rss = ["dep:quick-xml"]
 userdata = []
+deobfuscator = ["dep:rustypipe-deobfuscator"]
 
 # Reqwest TLS options
 default-tls = ["reqwest/default-tls"]
@@ -97,7 +98,6 @@ native-tls-vendored = ["reqwest/native-tls-vendored"]
 native-tls-vendored-no-alpn = ["reqwest/native-tls-vendored-no-alpn"]
 
 [dependencies]
-rquickjs.workspace = true
 once_cell.workspace = true
 regex.workspace = true
 thiserror.workspace = true
@@ -118,7 +118,7 @@ tracing.workspace = true
 localzone.workspace = true
 double-ended-peekable.workspace = true
 quick-xml = { workspace = true, optional = true }
-rustypipe-deobf-extractor.workspace = true
+rustypipe-deobfuscator = { workspace = true, optional = true }
 
 [dev-dependencies]
 rstest.workspace = true

@@ -1,7 +1,3 @@
-mod error;
-mod extract;
-mod visitor;
-
 use std::collections::HashSet;
 use std::sync::Arc;
 
@@ -16,8 +12,8 @@ use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, SPAN, SourceType};
 use oxc_str::Ident;
 
-use extract::{extract_function, makeprog};
-use visitor::{find_deobf_fn, get_script_body};
+use crate::extract::{extract_function, makeprog};
+use crate::visitor::{find_deobf_fn, get_script_body};
 
 pub use crate::error::DeobfExtractionError;
 
