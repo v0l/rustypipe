@@ -3,46 +3,15 @@ mod extract;
 mod extract_deobf;
 mod visitor;
 
-use std::sync::Arc;
-
-use crate::error::{DeobfExtractionError, DeobfuscationError};
-use crate::extract_deobf::{DEOBF_NSIG_FUNC_NAME, DEOBF_SIG_FUNC_NAME, extract_deobf_fn};
+use crate::error::DeobfuscationError;
+use crate::extract_deobf::{DEOBF_NSIG_FUNC_NAME, DEOBF_SIG_FUNC_NAME};
 use rand::RngExt;
-use regex::Regex;
 use rquickjs::{CatchResultExt, Context, Runtime};
+
+pub use extract_deobf::extract_deobf_fn;
 
 pub struct Deobfuscator {
     ctx: Context,
-}
-
-#[derive(Debug)]
-pub struct ExtractedDeobfData {
-    pub js_url: String,
-    pub script: String,
-    pub sts: String,
-}
-
-impl ExtractedDeobfData {
-    /// Extract deobfuscation data from YouTube player JS code
-    pub fn extract_fns(js_url: &str, player_js: Arc<String>) -> Result<Self, DeobfExtractionError> {
-        let sts = get_sts(&player_js)?;
-        let script = extract_deobf_fn(player_js)?;
-
-        Ok(Self {
-            js_url: js_url.to_owned(),
-            script,
-            sts,
-        })
-    }
-}
-
-fn get_sts(player_js: &str) -> Result<String, DeobfExtractionError> {
-    let sts_pattern = Regex::new("signatureTimestamp[=:](\\d+)").unwrap();
-
-    Ok(sts_pattern
-        .captures(player_js)
-        .ok_or(DeobfExtractionError::NotFound("sts"))?[1]
-        .to_owned())
 }
 
 impl Deobfuscator {

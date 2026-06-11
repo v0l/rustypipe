@@ -57,7 +57,7 @@ pub enum ExtractionError {
     InvalidData(Cow<'static, str>),
     /// Error deobfuscating YouTube's URL signatures
     #[error("deobfuscation error: {0}")]
-    Deobfuscation(Cow<'static, str>),
+    Deobfuscation(#[from] DeobfError),
     /// Error generating Botguard tokens
     #[error("botguard error: {0}")]
     Botguard(Cow<'static, str>),
@@ -159,20 +159,22 @@ pub enum AuthError {
     Other(String),
 }
 
-#[cfg(feature = "deobfuscator")]
-pub(crate) mod from_rustypipe_deobfuscator {
-    use super::ExtractionError;
-
-    impl From<rustypipe_deobfuscator::error::DeobfExtractionError> for ExtractionError {
-        fn from(value: rustypipe_deobfuscator::error::DeobfExtractionError) -> Self {
-            Self::Deobfuscation(value.to_string().into())
-        }
-    }
-    impl From<rustypipe_deobfuscator::error::DeobfuscationError> for ExtractionError {
-        fn from(value: rustypipe_deobfuscator::error::DeobfuscationError) -> Self {
-            Self::Deobfuscation(value.to_string().into())
-        }
-    }
+/// Error that occurred during the initialization
+/// or use of the YouTube URL signature deobfuscator.
+#[derive(thiserror::Error, Debug)]
+pub enum DeobfError {
+    /// Could not extract certain data
+    #[error("could not extract {0}")]
+    Extraction(Cow<'static, str>),
+    /// Unspecified error
+    #[error("{0}")]
+    Deobfuscation(Cow<'static, str>),
+    /// Deobfuscator was not instantiated
+    #[error("deobfuscator was not instantiated")]
+    NoInstance,
+    /// Crate feature `deobfuscator` not enabled
+    #[error("Crate feature `deobfuscator` not enabled")]
+    Disabled,
 }
 
 impl From<serde_json::Error> for ExtractionError {

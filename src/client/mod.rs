@@ -44,6 +44,7 @@ use sha1::{Digest, Sha1};
 use time::{OffsetDateTime, UtcOffset};
 use tokio::sync::RwLock as AsyncRwLock;
 
+use crate::deobfuscate::Deobfuscator;
 use crate::error::AuthError;
 use crate::util::VisitorDataCache;
 use crate::{
@@ -1287,67 +1288,63 @@ impl RustyPipe {
     }
 
     /// Get deobfuscation data (either from cache or extracted from YouTube's JavaScript code)
-    #[cfg(feature = "deobfuscator")]
     async fn get_deobf_data(&self) -> Result<Option<DeobfData>, Error> {
         // Write lock here to prevent concurrent tasks from fetching the same data
         let mut deobf_data = self.inner.cache.deobf.write().await;
 
-        match deobf_data.get() {
-            Some(deobf_data) => Ok(Some(deobf_data.clone())),
-            None => {
-                // Only attempt to fetch deobf data every 24 hours to avoid a flood of error reports
-                // if the client JS cannot be parsed
-                if deobf_data.should_retry() {
-                    tracing::debug!("getting deobf data");
+        // Return cached deobf data if it is up-to-date and contains extracted script
+        // If the deobfuscator is disabled, allow deobf data without a script (STS is still required for player requests)
+        if let Some(d) = deobf_data.get()
+            && (d.script.is_some() || !Deobfuscator::ENABLED)
+        {
+            Ok(Some(d.clone()))
+        } else {
+            // Only attempt to fetch deobf data every 24 hours to avoid a flood of error reports
+            // if the client JS cannot be parsed
+            if deobf_data.should_retry() {
+                tracing::debug!("getting deobf data");
 
-                    match DeobfData::extract(&self.inner.http, self.inner.reporter.as_deref()).await
-                    {
-                        Ok(new_data) => {
-                            // Write new data to the cache
-                            *deobf_data = CacheEntry::from(new_data.clone());
-                            drop(deobf_data);
-                            self.store_cache().await;
-                            Ok(Some(new_data))
-                        }
-                        Err(e) => {
-                            // Try to fall back to expired cache data if available, otherwise return error
-                            deobf_data.retry_later(24);
-                            let res = match deobf_data.get_expired() {
-                                Some(d) => {
-                                    tracing::warn!(
-                                        "could not get new deobf data ({e}), falling back to expired cache"
-                                    );
-                                    Ok(d.clone())
-                                }
-                                None => Err(e),
-                            };
-                            drop(deobf_data);
-                            self.store_cache().await;
-                            res.map(Some)
-                        }
+                match DeobfData::extract(&self.inner.http, self.inner.reporter.as_deref()).await {
+                    Ok(new_data) => {
+                        // Write new data to the cache
+                        *deobf_data = CacheEntry::from(new_data.clone());
+                        drop(deobf_data);
+                        self.store_cache().await;
+                        Ok(Some(new_data))
                     }
-                } else {
-                    // TODO: correct handling of this branch
-                    match deobf_data.get_expired() {
-                        Some(d) => {
+                    Err(e) => {
+                        // Try to fall back to expired cache data if available, otherwise return error
+                        deobf_data.retry_later(24);
+
+                        let res = if let Some(d) = deobf_data.get_expired()
+                            && (d.script.is_some() || !Deobfuscator::ENABLED)
+                        {
                             tracing::warn!(
-                                "could not get new deobf data, falling back to expired cache"
+                                "could not get new deobf data ({e}), falling back to expired cache"
                             );
-                            Ok(Some(d.clone()))
-                        }
-                        None => Err(Error::Extraction(ExtractionError::Deobfuscation(
-                            "could not get deobf data".into(),
-                        ))),
+                            Ok(d.clone())
+                        } else {
+                            Err(e)
+                        };
+                        drop(deobf_data);
+                        self.store_cache().await;
+                        res.map(Some)
                     }
+                }
+            } else {
+                match deobf_data.get_expired() {
+                    Some(d) => {
+                        tracing::warn!(
+                            "could not get new deobf data, falling back to expired cache"
+                        );
+                        Ok(Some(d.clone()))
+                    }
+                    None => Err(Error::Extraction(ExtractionError::Deobfuscation(
+                        crate::error::DeobfError::Extraction("deobf data".into()),
+                    ))),
                 }
             }
         }
-    }
-
-    /// Get deobfuscation data (either from cache or extracted from YouTube's JavaScript code)
-    #[cfg(not(feature = "deobfuscator"))]
-    async fn get_deobf_data(&self) -> Result<Option<DeobfData>, Error> {
-        Ok(None)
     }
 
     /// Write the current cache data to the storage backend.
