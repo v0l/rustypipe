@@ -147,6 +147,12 @@ pub struct VideoPlayer {
     pub hls_manifest_url: Option<String>,
     /// Dash manifest URL (for livestreams)
     pub dash_manifest_url: Option<String>,
+    /// ABR (adaptive bitrate) streaming URL
+    pub abr_streaming_url: Option<String>,
+    /// ABR streaming config
+    pub abr_ustreamer_config: Option<String>,
+    /// PO token for fetching ABR stream
+    pub po_token: Option<String>,
     /// Video frames for seek preview
     pub preview_frames: Vec<Frameset>,
     /// Video player DRM config
@@ -194,7 +200,7 @@ pub struct VideoPlayerDetails {
 #[non_exhaustive]
 pub struct VideoStream {
     /// Video stream URL
-    pub url: String,
+    pub url: Option<String>,
     /// YouTube stream format identifier
     pub itag: u32,
     /// Stream bitrate (in bits/second)
@@ -203,6 +209,8 @@ pub struct VideoStream {
     pub average_bitrate: u32,
     /// Video file size in bytes
     pub size: Option<u64>,
+    /// Last modified timestamp
+    pub last_modified: Option<u64>,
     /// Index range (used for DASH streaming)
     pub index_range: Option<Range<u32>>,
     /// Init range (used for DASH streaming)
@@ -225,6 +233,8 @@ pub struct VideoStream {
     pub format: VideoFormat,
     /// Video codec
     pub codec: VideoCodec,
+    /// Stream tags
+    pub xtags: Option<String>,
     /// DRM track type
     ///
     /// [`None`] if the track is not DRM-protected
@@ -238,7 +248,7 @@ pub struct VideoStream {
 #[non_exhaustive]
 pub struct AudioStream {
     /// Audio stream URL
-    pub url: String,
+    pub url: Option<String>,
     /// YouTube stream format identifier
     pub itag: u32,
     /// Stream bitrate (in bits/second)
@@ -247,6 +257,8 @@ pub struct AudioStream {
     pub average_bitrate: u32,
     /// Audio file size in bytes
     pub size: u64,
+    /// Last modified timestamp
+    pub last_modified: Option<u64>,
     /// Index range (used for DASH streaming)
     pub index_range: Option<Range<u32>>,
     /// Init range (used for DASH streaming)
@@ -276,6 +288,11 @@ pub struct AudioStream {
     ///
     /// The loudness parameter is not available when using the Android client.
     pub loudness_db: Option<f32>,
+    /// True if the audio stream uses dynamic range compression (Stable Volume option)
+    ///
+    /// <https://support.google.com/youtube/answer/14106294?hl=en>
+    /// <https://en.wikipedia.org/wiki/Dynamic_range_compression>
+    pub is_drc: bool,
     /// Audio track information
     ///
     /// Videos can have multiple audio tracks (different languages).
@@ -283,6 +300,8 @@ pub struct AudioStream {
     ///
     /// This is None if the video contains only 1 audio track.
     pub track: Option<AudioTrack>,
+    /// Stream tags (e.g. audio track language and type)
+    pub xtags: Option<String>,
     /// DRM track type
     ///
     /// [`None`] if the track is not DRM-protected

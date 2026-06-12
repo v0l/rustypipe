@@ -571,6 +571,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.46000004,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -601,6 +602,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 2.8500004,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -631,6 +633,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -661,6 +664,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -691,6 +695,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.19999981,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -721,6 +726,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -751,6 +757,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -781,6 +788,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.23999977,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -811,6 +819,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": -2.3899994,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -841,6 +850,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.32999992,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -871,6 +881,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": -0.029999733,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -901,6 +912,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.03999996,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -931,6 +943,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": -0.22000027,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -961,6 +974,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.46000004,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -991,6 +1005,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 2.8500004,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1021,6 +1036,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1051,6 +1067,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1081,6 +1098,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1111,6 +1129,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1141,6 +1160,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.23999977,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1171,6 +1191,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.19999981,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1201,6 +1222,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.32999992,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1231,6 +1253,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": -2.3899994,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1261,6 +1284,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.03999996,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1291,6 +1315,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": -0.22000027,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1321,6 +1346,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": -0.029999733,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1351,6 +1377,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": -2.3899994,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1381,6 +1408,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1411,6 +1439,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": 0.32999992,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1441,6 +1470,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": 0.23999977,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1471,6 +1501,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": 0.05000019,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1501,6 +1532,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": -0.22000027,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1531,6 +1563,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1561,6 +1594,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": 0.010000229,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1591,6 +1625,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": 0.19999981,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1621,6 +1656,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1651,6 +1687,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": -0.029999733,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1681,6 +1718,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": 2.8500004,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1711,6 +1749,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": 0.47000027,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1741,6 +1780,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.46000004,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1771,6 +1811,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 2.8500004,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1801,6 +1842,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1831,6 +1873,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1861,6 +1904,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1891,6 +1935,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.0,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1921,6 +1966,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.19999981,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1951,6 +1997,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.23999977,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -1981,6 +2028,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.32999992,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -2011,6 +2059,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": -0.22000027,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -2041,6 +2090,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": -2.3899994,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -2071,6 +2121,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": -0.029999733,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {
@@ -2101,6 +2152,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": 0.03999996,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": {

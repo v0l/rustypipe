@@ -24,7 +24,7 @@ use rustypipe::{
     client::{ClientType, RustyPipe},
     model::{
         AudioCodec, TrackItem, VideoCodec, VideoPlayer,
-        traits::{FileFormat, YtEntity},
+        traits::{FileFormat, YtEntity, YtStream},
     },
     param::StreamFilter,
 };
@@ -812,18 +812,22 @@ impl DownloadQuery {
 
         let mut downloads: Vec<StreamDownload> = Vec::new();
 
-        if let Some(v) = video {
+        if let Some(v) = video
+            && let Some(url) = v.url()
+        {
             downloads.push(StreamDownload {
                 file: output_path.with_extension(format!("video{}", v.format.extension())),
-                url: v.url.clone(),
+                url: url.to_owned(),
                 video_codec: Some(v.codec),
                 audio_codec: None,
             });
         }
-        if let Some(a) = audio {
+        if let Some(a) = audio
+            && let Some(url) = a.url()
+        {
             downloads.push(StreamDownload {
                 file: output_path.with_extension(format!("audio{}", a.format.extension())),
-                url: a.url.clone(),
+                url: url.to_owned(),
                 video_codec: None,
                 audio_codec: Some(a.codec),
             });

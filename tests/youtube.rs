@@ -25,7 +25,7 @@ use rustypipe::validate;
 //#PLAYER
 
 #[rstest]
-// #[case::desktop(ClientType::Desktop)] TODO: add SABR support
+#[case::desktop(ClientType::Desktop)]
 #[case::tv(ClientType::Tv)]
 #[case::mobile(ClientType::Mobile)]
 #[case::android_vr(ClientType::AndroidVr)]
@@ -146,18 +146,20 @@ async fn get_player_from_client(#[case] client_type: ClientType, rp: RustyPipe) 
 
 /// Request the given stream to check if it returns a valid response
 async fn check_video_stream(s: impl YtStream) {
-    let http = reqwest::Client::new();
+    if let Some(url) = s.url() {
+        let http = reqwest::Client::new();
 
-    let resp = http
-        .get(s.url())
-        .send()
-        .await
-        .unwrap()
-        .error_for_status()
-        .unwrap();
+        let resp = http
+            .get(url)
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap();
 
-    if let Some(size) = s.size() {
-        assert_eq!(resp.content_length(), Some(size))
+        if let Some(size) = s.size() {
+            assert_eq!(resp.content_length(), Some(size))
+        }
     }
 }
 

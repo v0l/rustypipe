@@ -9,7 +9,7 @@ use super::*;
 /// Trait for YouTube streams (video and audio)
 pub trait YtStream {
     /// Stream URL
-    fn url(&self) -> &str;
+    fn url(&self) -> Option<&str>;
     /// YouTube stream format identifier
     fn itag(&self) -> u32;
     /// Stream bitrate (in bits/second)
@@ -29,8 +29,8 @@ pub trait YtStream {
 }
 
 impl YtStream for VideoStream {
-    fn url(&self) -> &str {
-        &self.url
+    fn url(&self) -> Option<&str> {
+        self.url.as_deref()
     }
 
     fn itag(&self) -> u32 {
@@ -67,8 +67,8 @@ impl YtStream for VideoStream {
 }
 
 impl YtStream for AudioStream {
-    fn url(&self) -> &str {
-        &self.url
+    fn url(&self) -> Option<&str> {
+        self.url.as_deref()
     }
 
     fn itag(&self) -> u32 {

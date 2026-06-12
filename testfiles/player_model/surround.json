@@ -338,6 +338,7 @@
       "channels": 2,
       "loudness_db": -32.33,
       "track": null,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": []
     },
@@ -356,6 +357,7 @@
       "channels": 2,
       "loudness_db": -13.58,
       "track": null,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": []
     },
@@ -374,6 +376,7 @@
       "channels": 2,
       "loudness_db": -13.58,
       "track": null,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": []
     },
@@ -392,6 +395,7 @@
       "channels": 2,
       "loudness_db": -32.34,
       "track": null,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": []
     },
@@ -410,6 +414,7 @@
       "channels": 2,
       "loudness_db": -13.58,
       "track": null,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": []
     },
@@ -428,6 +433,7 @@
       "channels": 2,
       "loudness_db": -32.34,
       "track": null,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": []
     },
@@ -446,6 +452,7 @@
       "channels": 2,
       "loudness_db": -13.58,
       "track": null,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": []
     },
@@ -464,6 +471,7 @@
       "channels": 2,
       "loudness_db": -32.34,
       "track": null,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": []
     },
@@ -482,6 +490,7 @@
       "channels": 6,
       "loudness_db": -27.619999,
       "track": null,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": []
     },
@@ -500,6 +509,7 @@
       "channels": 6,
       "loudness_db": -27.619999,
       "track": null,
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": []
     }

@@ -17,17 +17,19 @@ pub struct StreamFilter {
     audio_languages: Vec<String>,
     audio_autodub: bool,
     audio_descriptive: bool,
+    audio_drc: bool,
     video_max_res: Option<u32>,
     video_max_fps: Option<u8>,
     video_formats: Option<Vec<VideoFormat>>,
     video_codecs: Option<Vec<VideoCodec>>,
     video_hdr: bool,
     video_none: bool,
+    abr_only: bool,
     drm_track_types: Vec<DrmTrackType>,
     drm_system: Option<DrmSystem>,
 }
 
-const N_RES_AUDIO: usize = 4;
+const N_RES_AUDIO: usize = 5;
 const N_RES_VIDEO: usize = 5;
 type AudioRes = Option<[i64; N_RES_AUDIO]>;
 type VideoRes = Option<[i64; N_RES_VIDEO]>;
@@ -109,6 +111,16 @@ impl StreamFilter {
         self
     }
 
+    /// Prefer audio streams that use dynamic range compression (Stable volume).
+    ///
+    /// <https://support.google.com/youtube/answer/14106294?hl=en>
+    /// <https://en.wikipedia.org/wiki/Dynamic_range_compression>
+    #[must_use]
+    pub fn audio_drc(mut self) -> Self {
+        self.audio_drc = true;
+        self
+    }
+
     /// Set the maximum video resolution. Resolution is determined by the
     /// pixel count of the shorter edge (e.g. 1080p).
     ///
@@ -176,6 +188,13 @@ impl StreamFilter {
         self
     }
 
+    /// Allow ABR-only streams without URL
+    #[must_use]
+    pub fn allow_abr_only(mut self) -> Self {
+        self.abr_only = true;
+        self
+    }
+
     fn check_drm(&self, track_type: Option<DrmTrackType>, drm_systems: &[DrmSystem]) -> Option<()> {
         if let Some(track_type) = track_type {
             if !self.drm_track_types.contains(&track_type) {
@@ -189,6 +208,10 @@ impl StreamFilter {
     }
 
     fn apply_audio(&self, stream: &AudioStream) -> AudioRes {
+        if stream.url.is_none() && !self.abr_only {
+            return None;
+        }
+
         let bitrate = match self.audio_max_bitrate {
             Some(max) => {
                 if stream.average_bitrate > max {
@@ -259,6 +282,8 @@ impl StreamFilter {
             None => 0,
         };
 
+        let drc = i64::from(self.audio_drc == stream.is_drc);
+
         let channels = stream.channels.unwrap_or_default();
         if let Some(max_channels) = self.audio_max_channels
             && channels > max_channels
@@ -268,10 +293,14 @@ impl StreamFilter {
 
         self.check_drm(stream.drm_track_type, &stream.drm_systems)?;
 
-        Some([language, track_type, channels.into(), bitrate])
+        Some([language, track_type, drc, channels.into(), bitrate])
     }
 
-    fn apply_video(&self, stream: &VideoStream) -> VideoRes {
+    fn apply_video(&self, stream: &VideoStream, video_only: bool) -> VideoRes {
+        if stream.url.is_none() && !(self.abr_only && video_only) {
+            return None;
+        }
+
         let vres = stream.height.min(stream.width);
         let res = match self.video_max_res {
             Some(max) => filter_max(vres, max),
@@ -343,6 +372,7 @@ impl VideoPlayer {
     fn _select_video_stream<'a>(
         streams: &'a [VideoStream],
         filter: &StreamFilter,
+        video_only: bool,
     ) -> Option<&'a VideoStream> {
         if filter.video_none {
             return None;
@@ -350,19 +380,19 @@ impl VideoPlayer {
 
         streams
             .iter()
-            .filter_map(|s| filter.apply_video(s).map(|r| (s, r)))
+            .filter_map(|s| filter.apply_video(s, video_only).map(|r| (s, r)))
             .max_by_key(|(_, r)| *r)
             .map(|(s, _)| s)
     }
 
     /// Select the video stream which is the best match for the given [`StreamFilter`]
     pub fn select_video_stream(&self, filter: &StreamFilter) -> Option<&VideoStream> {
-        Self::_select_video_stream(&self.video_streams, filter)
+        Self::_select_video_stream(&self.video_streams, filter, false)
     }
 
     /// Select the video-only stream which is the best match for the given [`StreamFilter`]
     pub fn select_video_only_stream(&self, filter: &StreamFilter) -> Option<&VideoStream> {
-        Self::_select_video_stream(&self.video_only_streams, filter)
+        Self::_select_video_stream(&self.video_only_streams, filter, true)
     }
 
     /// Select a video and audio stream which is the best match for the given [`StreamFilter`]
@@ -462,7 +492,7 @@ mod tests {
         let selection = player.select_audio_stream(&filter);
 
         match expect_url {
-            Some(expect_url) => assert_eq!(selection.unwrap().url, expect_url),
+            Some(expect_url) => assert_eq!(selection.unwrap().url.as_deref().unwrap(), expect_url),
             None => assert_eq!(selection, None),
         }
     }
@@ -487,7 +517,7 @@ mod tests {
         let selection = player.select_video_only_stream(&filter);
 
         match expect_url {
-            Some(expect_url) => assert_eq!(selection.unwrap().url, expect_url),
+            Some(expect_url) => assert_eq!(selection.unwrap().url.as_deref().unwrap(), expect_url),
             None => assert_eq!(selection, None),
         }
     }
@@ -526,12 +556,12 @@ mod tests {
         let (video, audio) = PLAYER_HDR.select_video_audio_stream(&filter);
 
         match expect_video_url {
-            Some(expect_url) => assert_eq!(video.unwrap().url, expect_url),
+            Some(expect_url) => assert_eq!(video.unwrap().url.as_deref().unwrap(), expect_url),
             None => assert_eq!(video, None),
         }
 
         match expect_audio_url {
-            Some(expect_url) => assert_eq!(audio.unwrap().url, expect_url),
+            Some(expect_url) => assert_eq!(audio.unwrap().url.as_deref().unwrap(), expect_url),
             None => assert_eq!(audio, None),
         }
     }

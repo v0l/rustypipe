@@ -109,6 +109,7 @@ pub(crate) struct StreamingData {
     pub dash_manifest_url: Option<String>,
     /// Only on livestreams
     pub hls_manifest_url: Option<String>,
+    pub server_abr_streaming_url: Option<String>,
     pub drm_params: Option<String>,
     #[serde(default)]
     #[serde_as(deserialize_as = "VecSkipError<_>")]
@@ -126,8 +127,12 @@ pub(crate) struct Format {
     pub format_type: FormatType,
 
     pub mime_type: String,
-
+    #[serde_as(as = "Option<DisplayFromStr>")]
+    pub last_modified: Option<u64>,
+    #[serde_as(as = "Option<DisplayFromStr>")]
+    pub content_length: Option<u64>,
     pub bitrate: u32,
+    pub xtags: Option<String>,
 
     pub width: Option<u32>,
     pub height: Option<u32>,
@@ -138,9 +143,6 @@ pub(crate) struct Format {
     pub index_range: Option<Range<u32>>,
     #[serde_as(as = "Option<crate::serializer::Range>")]
     pub init_range: Option<Range<u32>>,
-
-    #[serde_as(as = "Option<DisplayFromStr>")]
-    pub content_length: Option<u64>,
 
     #[serde(default)]
     #[serde_as(deserialize_as = "DefaultOnError")]
@@ -158,6 +160,8 @@ pub(crate) struct Format {
     pub audio_sample_rate: Option<u32>,
     pub audio_channels: Option<u8>,
     pub loudness_db: Option<f32>,
+    #[serde(default)]
+    pub is_drc: bool,
     pub audio_track: Option<AudioTrack>,
 
     pub signature_cipher: Option<String>,
@@ -310,9 +314,13 @@ pub(crate) struct StoryboardRenderer {
     pub spec: String,
 }
 
+#[serde_as]
 #[derive(Default, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PlayerConfig {
+    #[serde(default)]
+    #[serde_as(deserialize_as = "DefaultOnError")]
+    pub media_common_config: Option<MediaCommonConfig>,
     pub web_drm_config: Option<WebDrmConfig>,
 }
 
@@ -320,6 +328,18 @@ pub(crate) struct PlayerConfig {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct WebDrmConfig {
     pub widevine_service_cert: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MediaCommonConfig {
+    pub media_ustreamer_request_config: UstreamerRequestConfig,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UstreamerRequestConfig {
+    pub video_playback_ustreamer_config: String,
 }
 
 #[derive(Default, Debug, Deserialize)]

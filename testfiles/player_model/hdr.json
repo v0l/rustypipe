@@ -1099,6 +1099,7 @@
       "mime": "audio/webm; codecs=\"opus\"",
       "format": "webm",
       "codec": "opus",
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": null
@@ -1120,6 +1121,7 @@
       "mime": "audio/webm; codecs=\"opus\"",
       "format": "webm",
       "codec": "opus",
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": null
@@ -1141,6 +1143,7 @@
       "mime": "audio/mp4; codecs=\"mp4a.40.2\"",
       "format": "m4a",
       "codec": "mp4a",
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": null
@@ -1162,6 +1165,7 @@
       "mime": "audio/webm; codecs=\"opus\"",
       "format": "webm",
       "codec": "opus",
+      "is_drc": false,
       "drm_track_type": null,
       "drm_systems": [],
       "track": null

@@ -976,6 +976,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1000,6 +1001,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1024,6 +1026,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1048,6 +1051,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1072,6 +1076,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1096,6 +1101,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1120,6 +1126,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1144,6 +1151,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1168,6 +1176,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1192,6 +1201,7 @@
       "codec": "unknown",
       "channels": 6,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1216,6 +1226,7 @@
       "codec": "mp4a",
       "channels": 6,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1240,6 +1251,7 @@
       "codec": "ac-3",
       "channels": 6,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1264,6 +1276,7 @@
       "codec": "ec-3",
       "channels": 6,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1288,6 +1301,7 @@
       "codec": "ec-3",
       "channels": 6,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "de.3",
         "lang": "de",
@@ -1312,6 +1326,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1336,6 +1351,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1360,6 +1376,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1384,6 +1401,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1408,6 +1426,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1432,6 +1451,7 @@
       "codec": "mp4a",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1456,6 +1476,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1480,6 +1501,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1504,6 +1526,7 @@
       "codec": "opus",
       "channels": 2,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1528,6 +1551,7 @@
       "codec": "unknown",
       "channels": 6,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1552,6 +1576,7 @@
       "codec": "mp4a",
       "channels": 6,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1576,6 +1601,7 @@
       "codec": "ac-3",
       "channels": 6,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1600,6 +1626,7 @@
       "codec": "ec-3",
       "channels": 6,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",
@@ -1624,6 +1651,7 @@
       "codec": "ec-3",
       "channels": 6,
       "loudness_db": null,
+      "is_drc": false,
       "track": {
         "id": "en.4",
         "lang": "en",

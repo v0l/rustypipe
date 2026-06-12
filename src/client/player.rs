@@ -397,21 +397,6 @@ impl MapResponse<VideoPlayer> for response::Player {
                 video_details.video_id, ctx.id
             )));
         }
-        // Sometimes YouTube Desktop does not output any URLs for adaptive streams.
-        // Since this is currently rare, it is best to retry the request in this case.
-        if !is_live
-            && !streaming_data.adaptive_formats.c.is_empty()
-            && streaming_data
-                .adaptive_formats
-                .c
-                .iter()
-                .all(|f| f.url.is_none() && f.signature_cipher.is_none())
-        {
-            return Err(ExtractionError::Unavailable {
-                reason: UnavailabilityReason::TryAgain,
-                msg: "no adaptive stream URLs".to_owned(),
-            });
-        }
 
         let video_info = VideoPlayerDetails {
             id: video_details.video_id,
@@ -427,11 +412,27 @@ impl MapResponse<VideoPlayer> for response::Player {
             is_live_content: video_details.is_live_content,
         };
 
+        let mut mapper = StreamsMapper::new(
+            ctx.deobf,
+            ctx.session_po_token.as_ref().map(|t| t.po_token.as_str()),
+        )?;
+
+        let abr_streaming_url = match &streaming_data.server_abr_streaming_url {
+            Some(url) => match mapper.map_url_abr(url) {
+                Ok(res) => Some(res),
+                Err(e) => {
+                    warnings.push(format!("could not map abr_streaming_url: {e}"));
+                    None
+                }
+            },
+            None => None,
+        };
+        let abr_ustreamer_config = self.player_config.media_common_config.map(|cfg| {
+            cfg.media_ustreamer_request_config
+                .video_playback_ustreamer_config
+        });
+
         let streams = if !is_live {
-            let mut mapper = StreamsMapper::new(
-                ctx.deobf,
-                ctx.session_po_token.as_ref().map(|t| t.po_token.as_str()),
-            )?;
             mapper.map_streams(streaming_data.formats);
             mapper.map_streams(streaming_data.adaptive_formats);
             let mut res = mapper.output()?;
@@ -540,6 +541,12 @@ impl MapResponse<VideoPlayer> for response::Player {
                 valid_until,
                 hls_manifest_url: streaming_data.hls_manifest_url,
                 dash_manifest_url: streaming_data.dash_manifest_url,
+                abr_streaming_url,
+                abr_ustreamer_config,
+                po_token: ctx
+                    .session_po_token
+                    .as_ref()
+                    .map(|pot| pot.po_token.to_owned()),
                 preview_frames,
                 drm,
                 client_type: ctx.client_type,
@@ -731,9 +738,7 @@ impl<'a> StreamsMapper<'a> {
                         }
                     })
                 }
-                None => Err(ExtractionError::InvalidData(
-                    "stream contained neither url or cipher".into(),
-                )),
+                None => return Ok(UrlMapRes::default()),
             },
         }?;
 
@@ -746,9 +751,19 @@ impl<'a> StreamsMapper<'a> {
             .map_err(|_| ExtractionError::InvalidData("could not combine URL".into()))?;
 
         Ok(UrlMapRes {
-            url: url.to_string(),
+            url: Some(url.to_string()),
             xtags: url_params.get("xtags").cloned(),
         })
+    }
+
+    fn map_url_abr(&mut self, url: &str) -> Result<String, ExtractionError> {
+        let (url_base, mut url_params) = util::url_to_params(url).map_err(|_| {
+            ExtractionError::InvalidData(format!("Could not parse url `{url}`").into())
+        })?;
+        self.deobf_nsig(&mut url_params)?;
+        let url = Url::parse_with_params(url_base.as_str(), url_params.iter())
+            .map_err(|_| ExtractionError::InvalidData("could not combine URL".into()))?;
+        Ok(url.to_string())
     }
 
     fn map_video_stream(&mut self, f: player::Format) -> Result<VideoStream, ExtractionError> {
@@ -774,6 +789,7 @@ impl<'a> StreamsMapper<'a> {
             bitrate: f.bitrate,
             average_bitrate: f.average_bitrate.unwrap_or(f.bitrate),
             size: f.content_length,
+            last_modified: f.last_modified,
             index_range: f.index_range,
             init_range: f.init_range,
             duration_ms: f.approx_duration_ms,
@@ -788,6 +804,7 @@ impl<'a> StreamsMapper<'a> {
             format,
             codec: get_video_codec(codecs),
             mime: f.mime_type,
+            xtags: f.xtags,
             drm_track_type: f.drm_track_type.map(|t| t.into()),
             drm_systems: f.drm_families.into_iter().map(|t| t.into()).collect(),
         })
@@ -818,6 +835,7 @@ impl<'a> StreamsMapper<'a> {
                     format!("no audio content length. itag: {}", f.itag).into(),
                 )
             })?,
+            last_modified: f.last_modified,
             index_range: f.index_range,
             init_range: f.init_range,
             duration_ms: f.approx_duration_ms,
@@ -826,9 +844,11 @@ impl<'a> StreamsMapper<'a> {
             mime: f.mime_type,
             channels: f.audio_channels,
             loudness_db: f.loudness_db,
+            is_drc: f.is_drc,
             track: f
                 .audio_track
-                .map(|t| self.map_audio_track(t, map_res.xtags)),
+                .map(|t| self.map_audio_track(t, map_res.xtags.as_deref())),
+            xtags: f.xtags,
             drm_track_type: f.drm_track_type.map(|t| t.into()),
             drm_systems: f.drm_families.into_iter().map(|t| t.into()).collect(),
         })
@@ -837,7 +857,7 @@ impl<'a> StreamsMapper<'a> {
     fn map_audio_track(
         &mut self,
         track: response::player::AudioTrack,
-        xtags: Option<String>,
+        xtags: Option<&str>,
     ) -> AudioTrack {
         let mut lang = None;
         let mut track_type = None;
@@ -873,8 +893,9 @@ impl<'a> StreamsMapper<'a> {
     }
 }
 
+#[derive(Default)]
 struct UrlMapRes {
-    url: String,
+    url: Option<String>,
     xtags: Option<String>,
 }
 
@@ -1035,7 +1056,8 @@ mod tests {
         let url = mapper
             .map_url(&None, &Some(signature_cipher.to_owned()))
             .unwrap()
-            .url;
+            .url
+            .unwrap();
 
         assert_eq!(
             url,
