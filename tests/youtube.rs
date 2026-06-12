@@ -5,6 +5,7 @@ use std::fmt::Display;
 use std::str::FromStr;
 
 use rstest::{fixture, rstest};
+use rustypipe::model::traits::YtEntity;
 use time::{OffsetDateTime, macros::date};
 
 use rustypipe::client::{ClientType, RustyPipe, RustyPipeQuery};
@@ -1816,9 +1817,7 @@ async fn music_search_main(#[case] typo: bool, rp: RustyPipe, unlocalized: bool)
                 None
             }
         })
-        .unwrap_or_else(|| {
-            panic!("could not find track, got {:#?}", &items);
-        });
+        .unwrap_or_else(|| failed_search(&items, "track"));
 
     assert_eq!(track.name, "Lieblingsmensch");
     // assert_eq!(track.duration, Some(191));
@@ -1861,9 +1860,7 @@ async fn music_search_main2(rp: RustyPipe, unlocalized: bool) {
                 None
             }
         })
-        .unwrap_or_else(|| {
-            panic!("could not find artist, got {:#?}", &items);
-        });
+        .unwrap_or_else(|| failed_search(&items, "artist"));
 
     if unlocalized {
         assert_eq!(artist.name, "Taylor Swift");
@@ -1916,9 +1913,7 @@ async fn music_search_tracks(rp: RustyPipe, unlocalized: bool) {
         .items
         .iter()
         .find(|a| a.id == "BL-aIpCLWnU")
-        .unwrap_or_else(|| {
-            panic!("could not find track, got {:#?}", &res.items.items);
-        });
+        .unwrap_or_else(|| failed_search(&res.items.items, "track"));
 
     assert_eq!(track.name, "Black Mamba");
     assert!(!track.cover.is_empty(), "got no cover");
@@ -1952,7 +1947,7 @@ async fn music_search_videos(rp: RustyPipe, unlocalized: bool) {
         .iter()
         .find(|a| a.id == "ZeerrnuLi5E")
         .unwrap_or_else(|| {
-            panic!("could not find video, got {:#?}", &res.items.items);
+            failed_search(&res.items.items, "video");
         });
 
     assert_eq!(track.name, "Black Mamba");
@@ -2001,7 +1996,7 @@ async fn music_search_episode(rp: RustyPipe) {
             }
         })
         .cloned()
-        .expect("could not find episode");
+        .unwrap_or_else(|| failed_search(&items, "episode"));
 
     assert_eq!(track.artists.len(), 1);
     let track_artist = &track.artists[0];
@@ -2063,16 +2058,19 @@ async fn music_search_albums(
     rp: RustyPipe,
     unlocalized: bool,
 ) {
-    let res = rp.query().music_search_albums(query).await.unwrap();
+    let res = rp
+        .query()
+        .report()
+        .music_search_albums(query)
+        .await
+        .unwrap();
 
     let album = &res
         .items
         .items
         .iter()
         .find(|a| a.id == id)
-        .unwrap_or_else(|| {
-            panic!("could not find album, got {:#?}", &res.items.items);
-        });
+        .unwrap_or_else(|| failed_search(&res.items.items, "album"));
     assert_eq!(album.name, name);
 
     assert_eq!(album.artists.len(), 1);
@@ -2104,9 +2102,7 @@ async fn music_search_artists(rp: RustyPipe, unlocalized: bool) {
         .items
         .iter()
         .find(|a| a.id == "UCIh4j8fXWf2U0ro0qnGU8Mg")
-        .unwrap_or_else(|| {
-            panic!("could not find artist, got {:#?}", &res.items.items);
-        });
+        .unwrap_or_else(|| failed_search(&res.items.items, "artist"));
     if unlocalized {
         assert_eq!(artist.name, "Namika");
     }
@@ -2126,6 +2122,17 @@ async fn music_search_artists_cont(rp: RustyPipe) {
     }
 }
 
+#[track_caller]
+fn failed_search(items: &[impl YtEntity], name: &str) -> ! {
+    panic!(
+        "could not find {name}, got {:#?}",
+        items
+            .iter()
+            .map(|itm| format!("[{}] {}", itm.id(), itm.name()))
+            .collect::<Vec<_>>()
+    );
+}
+
 #[rstest]
 #[tokio::test]
 async fn music_search_playlists(rp: RustyPipe, unlocalized: bool) {
@@ -2141,9 +2148,7 @@ async fn music_search_playlists(rp: RustyPipe, unlocalized: bool) {
         .items
         .iter()
         .find(|p| p.id == "RDCLAK5uy_k7h5535MeHE8xmgHsrZx7HOKH4lb5vAfY")
-        .unwrap_or_else(|| {
-            panic!("could not find playlist, got {:#?}", &res.items.items);
-        });
+        .unwrap_or_else(|| failed_search(&res.items.items, "playlist"));
 
     if unlocalized {
         assert_eq!(playlist.name, "Massive Rock Hits");
@@ -2174,9 +2179,7 @@ async fn music_search_playlists_community(rp: RustyPipe) {
         .items
         .iter()
         .find(|p| p.id == "PLgAAMoX4rK3KhSGmIsN0LEoC3qowEr2Lz")
-        .unwrap_or_else(|| {
-            panic!("could not find playlist, got {:#?}", &res.items.items);
-        });
+        .unwrap_or_else(|| failed_search(&res.items.items, "playlist"));
 
     assert_eq!(
         playlist.name,
@@ -2205,9 +2208,7 @@ async fn music_search_users(rp: RustyPipe) {
         .items
         .iter()
         .find(|u| u.id == "UC-CeCRHc8D47hh8P_9MR5Vg")
-        .unwrap_or_else(|| {
-            panic!("could not find user, got {:#?}", &res.items.items);
-        });
+        .unwrap_or_else(|| failed_search(&res.items.items, "user"));
 
     assert_eq!(user.name, "amyprincesspink");
     assert_eq!(user.handle.as_deref().unwrap(), "@amyprincesspink");

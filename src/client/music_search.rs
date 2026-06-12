@@ -46,10 +46,14 @@ impl RustyPipeQuery {
             query,
             params: filter.map(MusicSearchFilter::params),
         };
+        let op = match filter {
+            Some(op) => Cow::Owned(format!("music_search_{op:?}").to_ascii_lowercase()),
+            None => Cow::Borrowed("music_search"),
+        };
 
         self.execute_request::<response::MusicSearch, _, _>(
             ClientType::DesktopMusic,
-            "music_search_tracks",
+            &op,
             query,
             "search",
             &request_body,
