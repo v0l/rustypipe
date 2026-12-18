@@ -93,6 +93,12 @@ pub enum ClientType {
     ///
     /// - no obfuscated stream URLs
     Ios,
+    /// Client used by the visionOS player
+    ///
+    /// - no obfuscated stream URLs
+    /// - stream URLs serve every byte range (the iOS, Android and web client URLs
+    ///   answer 403 to any range past the first megabyte)
+    VisionOs,
 }
 
 impl ClientType {
@@ -108,7 +114,7 @@ impl ClientType {
     }
 
     fn needs_visitor_data(self) -> bool {
-        self == ClientType::Tv
+        matches!(self, ClientType::Tv | ClientType::VisionOs)
     }
 
     fn needs_po_token(self) -> bool {
@@ -150,6 +156,7 @@ struct ClientInfo<'a> {
     os_version: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     android_sdk_version: Option<u8>,
+    #[serde(skip_serializing_if = "str::is_empty")]
     platform: &'a str,
     #[serde(skip_serializing_if = "str::is_empty")]
     original_url: &'a str,
@@ -368,6 +375,10 @@ const IOS_CLIENT_VERSION: &str = "20.03.02";
 const IOS_VERSION: &str = "18_2_1";
 const IOS_VERSION_BUILD: &str = "18.2.1.22C161";
 const IOS_DEVICE_MODEL: &str = "iPhone16,2";
+const VISIONOS_CLIENT_VERSION: &str = "1.02";
+const VISIONOS_DEVICE_MODEL: &str = "RealityDevice17,1";
+const VISIONOS_OS_VERSION: &str = "26.5.23O471";
+const VISIONOS_UA: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
 const ANDROID_CLIENT_VERSION: &str = "21.03.36";
 const ANDROID_VERSION: &str = "15";
 
@@ -1870,6 +1881,7 @@ impl RustyPipeQuery {
                 IOS_CLIENT_VERSION, IOS_DEVICE_MODEL, IOS_VERSION
             )
             .into(),
+            ClientType::VisionOs => VISIONOS_UA.into(),
         }
     }
 
@@ -2060,6 +2072,25 @@ impl RustyPipeQuery {
                 user: User::default(),
                 third_party: None,
             },
+            ClientType::VisionOs => YTContext {
+                client: ClientInfo {
+                    client_name: "VISIONOS",
+                    client_version: VISIONOS_CLIENT_VERSION.into(),
+                    device_make: "Apple",
+                    device_model: VISIONOS_DEVICE_MODEL,
+                    os_name: "visionOS",
+                    os_version: VISIONOS_OS_VERSION,
+                    visitor_data,
+                    hl,
+                    gl,
+                    time_zone,
+                    utc_offset_minutes,
+                    ..Default::default()
+                },
+                request: None,
+                user: User::default(),
+                third_party: None,
+            },
             ClientType::Ios => YTContext {
                 client: ClientInfo {
                     client_name: "IOS",
@@ -2173,6 +2204,15 @@ impl RustyPipeQuery {
                     "{YOUTUBEI_V1_GAPIS_URL}{endpoint}?{DISABLE_PRETTY_PRINT_PARAMETER}"
                 ))
                 .header("X-YouTube-Client-Name", "28")
+                .header("X-Goog-Api-Format-Version", "2"),
+            ClientType::VisionOs => self
+                .client
+                .inner
+                .http
+                .post(format!(
+                    "{YOUTUBEI_V1_GAPIS_URL}{endpoint}?{DISABLE_PRETTY_PRINT_PARAMETER}"
+                ))
+                .header("X-YouTube-Client-Name", "101")
                 .header("X-Goog-Api-Format-Version", "2"),
             ClientType::Ios => self
                 .client

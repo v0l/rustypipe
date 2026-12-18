@@ -253,11 +253,16 @@ impl RustyPipeQuery {
     /// platform that disable a client or make it less reliable.
     pub fn player_client_order(&self) -> &'static [ClientType] {
         if self.client.inner.botguard.is_some() && Deobfuscator::ENABLED {
-            &[ClientType::Tv, ClientType::AndroidVr, ClientType::Desktop]
+            &[
+                ClientType::VisionOs,
+                ClientType::Tv,
+                ClientType::AndroidVr,
+                ClientType::Desktop,
+            ]
         } else if Deobfuscator::ENABLED {
-            &[ClientType::Tv, ClientType::AndroidVr]
+            &[ClientType::VisionOs, ClientType::Tv, ClientType::AndroidVr]
         } else {
-            &[ClientType::AndroidVr]
+            &[ClientType::VisionOs, ClientType::AndroidVr]
         }
     }
 
